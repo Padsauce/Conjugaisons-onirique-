@@ -1,0 +1,24 @@
+# Conjugaisons oniriques (nom provisoire)
+
+Jeu de conjugaison pour téléphone et ordinateur, dans un jardin enchanté. On lit un début de phrase et un verbe à l'infinitif entre crochets, on écrit la forme conjuguée en entier, puis on valide.
+
+- 16 temps (un temps = un mode = une fleur) et un medley.
+- 3 niveaux de verbes (faciles, courants, coriaces), 110 verbes ; 3 durées (10 points, 1 min, 2 min).
+- Aucun outil à installer : ouvrir `index.html`.
+
+| Fichier | Rôle |
+|---|---|
+| `verbes.js` | moteur de conjugaison, listes de verbes, débuts de phrase |
+| `decor.js` | dessins SVG : fleurs, fée, paysage |
+| `magie.js` | effets visuels et sons |
+| `profils.js` | joueurs et résultats |
+| `jeu.js` | menu, partie, fin |
+| `tests/verbes.test.js` | contrôle des conjugaisons (`node tests/verbes.test.js`) |
+
+## Profils communs avec Calculs Arc-en-ciel
+
+Les profils sont lus et ajoutés dans `cae.profiles`, la clé de Calculs Arc-en-ciel. Les deux jeux doivent donc être servis par le même site (`<compte>.github.io`). Les résultats restent séparés (clés `cj.*`). La liste des avatars doit rester identique, dans le même ordre, dans les deux jeux.
+
+## Changer le nom
+
+`NOM` dans `jeu.js`, `<title>` dans `index.html`, `name` et `short_name` dans `manifest.webmanifest`.

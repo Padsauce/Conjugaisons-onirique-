@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conjugaisons oniriques</title>
+<meta name="claude:search" content="Jeu de conjugaison française dans un jardin enchanté. On lit un début de phrase avec un verbe à l'infinitif entre crochets, on écrit la forme conjuguée sur un clavier AZERTY avec accents, puis on valide. Une fée fait pousser un pétale par bonne réponse et le ciel passe du jour à la nuit magique. Seize temps, un medley, trois niveaux de verbes, records par joueur.">
+<meta name="description" content="Un jeu pour apprendre la conjugaison française dans un jardin enchanté : 16 temps, un medley, trois niveaux de verbes.">
+<meta name="theme-color" content="#134a32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-magie="2">
+<div id="paysage"></div>
+
+<main class="screen" id="menu">
+  <div class="barre"><button class="pill" id="who"></button><button class="pill" id="son" aria-pressed="true"></button></div>
+  <div class="affiche"><h1 id="nom"></h1><div class="fee"></div></div>
+  <div class="bed" id="beds"></div>
+  <div class="dock">
+    <div class="seg" id="lv" role="group" aria-label="Verbes"></div>
+    <div class="seg" id="du" role="group" aria-label="Durée"></div>
+    <button class="go" id="start"></button>
+    <p class="note" id="note" aria-live="polite"></p>
+  </div>
+</main>
+
+<main class="screen" id="game" hidden>
+  <div class="top"><button class="pill" id="quit">Quitter</button><span class="pill" id="pts"></span><span class="pill" id="clock"></span></div>
+  <div class="plant" id="zone"><svg id="plant" viewBox="0 0 300 226" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><div class="fee" id="fee"></div><span class="cheer" id="cheer" aria-live="polite"></span></div>
+  <div class="card" id="card" aria-live="polite">
+    <span class="lab" id="lab"></span><p class="phrase" id="phrase"></p><div class="typed" id="typed"></div>
+    <p class="why" id="why" hidden></p><p class="fix" id="fix" hidden></p><p class="aussi" id="aussi" hidden></p>
+  </div>
+  <div class="keys" id="keys"></div>
+  <div class="count" id="count" hidden></div>
+</main>
+
+<main class="screen" id="end" hidden>
+  <span id="endFlower"></span>
+  <h1 id="endTitle"></h1>
+  <div class="bed"><p id="endMode"></p><div class="big" id="endBig"></div><p id="endSub"></p><p id="endBest"></p></div>
+  <button class="go" id="again">Rejouer</button><button class="plain" id="back">Menu</button>
+  <div class="bed" id="revBox" hidden><h2>À revoir</h2><ul class="rev" id="rev"></ul></div>
+</main>
+
+<dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau joueur</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
+<form id="jForm" hidden><h2>Nouveau joueur</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" autocomplete="off" spellcheck="false"><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">C’est parti !</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
+<canvas id="magie" aria-hidden="true"></canvas>
+<script src="verbes.js"></script>
+<script src="decor.js"></script>
+<script src="magie.js"></script>
+<script src="profils.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
