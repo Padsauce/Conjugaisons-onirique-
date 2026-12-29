@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Conjugaisons oniriques</title>
-<meta name="claude:search" content="Jeu de conjugaison française dans un jardin enchanté. On lit un début de phrase avec un verbe à l'infinitif entre crochets, on écrit la forme conjuguée sur un clavier AZERTY avec accents, puis on valide. Une fée fait pousser un pétale par bonne réponse et le ciel passe du jour à la nuit magique. Seize temps, un medley, trois niveaux de verbes, records par joueur.">
+<meta name="claude:search" content="Jeu de conjugaison française dans un jardin enchanté. On lit un début de phrase avec un verbe à l'infinitif entre crochets, on écrit la forme conjuguée sur un clavier AZERTY avec accents, puis on valide. Une fée fait pousser un pétale par bonne réponse et le ciel passe du jour à la nuit magique. Seize temps, un medley, trois niveaux de verbes, records par joueur, et une collection de 120 cartes et 12 figurines sur l'écriture à gagner en jouant.">
 <meta name="description" content="Un jeu pour apprendre la conjugaison française dans un jardin enchanté : 16 temps, un medley, trois niveaux de verbes.">
 <meta name="theme-color" content="#134a32">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <div id="paysage"></div>
 
 <main class="screen" id="menu">
-  <div class="barre"><button class="pill" id="who"></button><button class="pill" id="son" aria-pressed="true"></button></div>
+  <div class="barre"><button class="pill" id="who"></button><span class="droite"><button class="pill" id="vColl">Collection</button><button class="pill rond" id="son" aria-label="Son" aria-pressed="true"></button></span></div>
   <div class="affiche"><h1 id="nom"></h1><div class="fee"></div></div>
   <div class="bed" id="beds"></div>
   <div class="dock">
@@ -44,10 +44,18 @@
 <main class="screen" id="end" hidden>
   <span id="endFlower"></span>
   <h1 id="endTitle"></h1>
-  <div class="bed"><p id="endMode"></p><div class="big" id="endBig"></div><p id="endSub"></p><p id="endBest"></p></div>
-  <button class="go" id="again">Rejouer</button><button class="plain" id="back">Menu</button>
+  <div class="bed"><p id="endMode"></p><div class="big" id="endBig"></div><p id="endSub"></p><p id="endBest"></p><div class="gains" id="gains"></div></div>
+  <button class="go" id="again">Rejouer</button><div class="duo"><button class="plain" id="back">Menu</button><button class="plain" id="endColl">Ma collection</button></div>
   <div class="bed" id="revBox" hidden><h2>À revoir</h2><ul class="rev" id="rev"></ul></div>
 </main>
+
+<main class="screen" id="coll" hidden>
+  <div class="barre"><button class="pill" id="cRetour">Menu</button><span class="pill bourse" id="bourse"></span></div>
+  <div class="onglets" role="tablist" aria-label="Collection"><button role="tab" id="oB" data-o="boutique">Boutique</button><button role="tab" id="oC" data-o="carnet">Carnet</button><button role="tab" id="oV" data-o="vitrine">Vitrine</button></div>
+  <div class="contenu" id="contenu" role="tabpanel"></div>
+</main>
+<div id="ouvre" role="dialog" aria-modal="true" aria-label="Ouverture" hidden></div>
+<dialog id="fiche" aria-label="Détail"></dialog>
 
 <dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau joueur</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
 <form id="jForm" hidden><h2>Nouveau joueur</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" autocomplete="off" spellcheck="false"><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">C’est parti !</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
@@ -55,7 +63,9 @@
 <script src="verbes.js"></script>
 <script src="decor.js"></script>
 <script src="magie.js"></script>
+<script src="cartes.js"></script>
 <script src="profils.js"></script>
+<script src="collection.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

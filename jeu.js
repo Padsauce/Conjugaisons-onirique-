@@ -14,10 +14,10 @@ $('#paysage').innerHTML = PAYSAGE; document.querySelectorAll('.fee').forEach(f =
 $('#nom').textContent = NOM;
 const magie = n => { document.body.dataset.magie = n; Magie.niveau = n; };
 function sol() {
-  const y = ecran === 'game' ? $('#card').getBoundingClientRect().top + 14 : ecran === 'menu' ? $('#beds').getBoundingClientRect().top + 24 : innerHeight;
+  const y = ecran === 'game' ? $('#card').getBoundingClientRect().top + 14 : ecran === 'menu' ? $('#beds').getBoundingClientRect().top + 24 : ecran === 'coll' ? $('#contenu').getBoundingClientRect().top + 60 : innerHeight;
   document.documentElement.style.setProperty('--sol', Math.max(0, innerHeight - y) + 'px'); Magie.sol = Math.max(0, y);
 }
-function montre(id) { ecran = id; ['menu', 'game', 'end'].forEach(s => { $('#' + s).hidden = s !== id; }); sol(); }
+function montre(id) { ecran = id; ['menu', 'game', 'end', 'coll'].forEach(s => { $('#' + s).hidden = s !== id; }); sol(); }
 addEventListener('resize', () => { sol(); if (ecran === 'game') placeFee(); });
 $('#menu').addEventListener('scroll', sol, { passive: true });
 if (document.fonts) document.fonts.ready.then(sol);
@@ -46,11 +46,12 @@ function menu() {
   const p = Profils.courant(), w = $('#who'), n = document.createElement('span'); n.className = 'n'; n.textContent = p ? p.name : 'Créer mon joueur';
   w.textContent = ''; if (p) w.append(Profils.avatar(p)); w.append(n);
   lits(); choix(); $('#menu').scrollTop = 0; montre('menu');
+  $('#vColl').classList.toggle('neuf', !!p && Collection.pret());
 }
 $('#beds').onclick = e => { const b = e.target.closest('.t'); if (!b) return; sel.m = b.dataset.m; choix(); S.touche(); const r = b.querySelector('svg').getBoundingClientRect(); Magie.eclat(r.left + r.width / 2, r.top + r.height / 2, 14, .6, sel.m === 'medley' ? ARC.map(a => a[0]) : [FLEURS[sel.m][3], '#ffe14d']); };
 for (const k in OPT) $('#' + k).onclick = e => { const b = e.target.closest('button'); if (b) { sel[k] = +b.dataset.i; choix(); $('#' + k + sel[k]).focus({ preventScroll: true }); } };
 let son = Store.get('cj.son', true) !== false;
-const majSon = () => { Magie.muet = !son; $('#son').textContent = son ? 'Son activé' : 'Son coupé'; $('#son').setAttribute('aria-pressed', son); };
+const majSon = () => { Magie.muet = !son; $('#son').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/>${son ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`; $('#son').setAttribute('aria-pressed', son); };
 $('#son').onclick = () => { son = !son; Store.set('cj.son', son); majSon(); S.partez(); }; majSon();
 
 /* ---------- Joueurs ---------- */
@@ -197,6 +198,7 @@ function horloge(r) {
 }
 function fin() {
   const d = sel.du, v = G.sec ? G.score : Math.round(G.ms), p = Profils.courant(), old = Profils.record(p.id, sel.m, sel.lv, d), rec = old != null && Profils.mieux(d, v, old), r = run;
+  const avant = Profils.etoiles(sel.m)[sel.lv];
   Profils.ajouter({ m: sel.m, n: sel.lv, d, v, ok: G.ok, ko: G.ko });
   $('#endFlower').innerHTML = fleur(sel.m); $('#endTitle').textContent = (G.sec ? 'Temps écoulé, ' : 'En pleine fleur, ') + p.name + ' !';
   $('#endMode').textContent = nomTemps(sel.m) + ' · Verbes ' + OPT.lv[sel.lv].toLowerCase() + ' · ' + OPT.du[d];
@@ -207,6 +209,10 @@ function fin() {
   b.append(s);
   const ul = $('#rev'); ul.textContent = ''; $('#revBox').hidden = !G.fautes.size;
   G.fautes.forEach(([q, t, a]) => { const li = document.createElement('li'), x = document.createElement('b'); x.textContent = a; li.append(q.debut, x, ' (tu as écrit «\u00a0' + t + '\u00a0»)'); ul.append(li); });
+  /* Réussite de 0 à 1,2 par rapport à une frappe très rapide */
+  const base = [3.2, 3.8, 4.4][sel.lv] + (sel.m === 'medley' ? 1.5 : Verbes.parId[sel.m].compose ? 2.6 : 0);
+  const perf = Math.min(1.2, G.sec ? v / (G.sec / base) : 10 * base * 1000 / Math.max(1, v));
+  Collection.gagne($('#gains'), { ok: G.ok, niveau: sel.lv, perf, record: rec, etoile: d === 0 && !avant });
   magie(G.ok || !G.sec ? 3 : 1); montre('end'); $('#end').scrollTop = 0; S.fete();
   const [x, y] = centre($('#endFlower')), n = rec || !G.ko ? 5 : 3;
   for (let i = 0; i < n; i++) setTimeout(() => { if (r !== run) return; Magie.petales(x, y, 34, cols(), 1.3); Magie.eclat(x + (i % 2 ? 90 : -90) * (i ? 1 : 0), y, 34, 1.3); Magie.anneau(x, y, '#fff6b8', 220); if (i % 2 === 0) Magie.papillons(x, y, 5); }, 250 + i * 520);
@@ -229,5 +235,8 @@ addEventListener('keydown', e => {
   if (morte) { const c = (k + morte).normalize('NFC'); if (c.length === 1) k = c; morte = ''; }
   if (/[a-zàâçéèêëîïôûùü]/.test(k)) tape(k);
 });
+/* ---------- Collection ---------- */
+function collection() { if (!Profils.courant()) { puisJouer = false; ouvreJoueurs(true); return; } run++; G = null; magie(2); Collection.affiche(Collection.pret() ? 'boutique' : null); montre('coll'); }
+$('#vColl').onclick = collection; $('#endColl').onclick = collection; $('#cRetour').onclick = menu;
 menu();
 }

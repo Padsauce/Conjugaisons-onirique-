@@ -1,0 +1,166 @@
+/* La collection : 120 cartes et 12 figurines.
+   Une carte est enregistrée par son numéro (sa place dans la liste) : toute nouvelle carte s'ajoute à la FIN de CARTES_DATA. */
+'use strict';
+const RARETES = [
+  { nom: 'Commune', c: '#8fa39a', w: 200 }, { nom: 'Peu commune', c: '#2f9e68', w: 45 }, { nom: 'Rare', c: '#2f7fd6', w: 18 },
+  { nom: 'Épique', c: '#8b4bd0', w: 6 }, { nom: 'Légendaire', c: '#d98a00', w: 1.5 }
+];
+const EFFETS = ['Normale', 'Brillante', 'Holographique', 'Prismatique'];
+const CHAPITRES = {
+  T: { nom: 'Les fleurs des temps', c: '#ffd3df', f: '#ff9ec2' }, P: { nom: 'Grandes plumes', c: '#e2d6ff', f: '#b79cf2' },
+  H: { nom: 'Histoire de l’écriture', c: '#ffe3b8', f: '#f7b45c' }, O: { nom: 'Outils pour écrire', c: '#cfeaff', f: '#86c4f2' },
+  V: { nom: 'Verbes étonnants', c: '#d3f2cf', f: '#8fd08a' }, E: { nom: 'Expressions du jardin', c: '#ffd9c7', f: '#ff9f80' },
+  A: { nom: 'Astuces de conjugaison', c: '#fff0a8', f: '#f5cc3d' }
+};
+/* [rareté, chapitre, dessin (temps de la fleur, ou signe), nom, date, texte] */
+const CARTES_DATA = [
+['C','T','pres','Marguerite du présent','','Le présent dit ce qui se passe maintenant, mais aussi ce qui est toujours vrai : « La Terre tourne autour du Soleil. »'],
+['C','T','imp','Cosmos de l’imparfait','','L’imparfait plante le décor du passé : « Il pleuvait, le chat dormait. » Ses terminaisons sont les mêmes pour tous les verbes.'],
+['U','T','ps','Coquelicot du passé simple','','Le temps des contes et des romans. Il raconte les actions l’une après l’autre : « Il entra, vit le dragon et s’enfuit. »'],
+['C','T','fut','Tournesol du futur','','Tourné vers demain ! Au futur, on entend toujours un « r » avant la terminaison : je chanterai, tu finiras.'],
+['C','T','pc','Églantine du passé composé','','Deux mots pour un temps : un auxiliaire au présent, puis le participe passé. « J’ai couru, je suis tombé. »'],
+['U','T','pqp','Bleuet du plus-que-parfait','','Le passé du passé : « Quand je suis arrivé, elle avait déjà fini. » L’auxiliaire se met à l’imparfait.'],
+['R','T','pa','Anémone du passé antérieur','','Il vient juste avant le passé simple : « Dès qu’il eut mangé, il partit. » On le trouve surtout dans les livres.'],
+['U','T','fa','Souci du futur antérieur','','Il regarde demain comme si c’était déjà fait : « Ce soir, j’aurai terminé. »'],
+['U','T','cpres','Primevère du conditionnel','','Le temps des rêves et de la politesse : « Je voudrais un gâteau », « Si j’étais une fée, je volerais. »'],
+['R','T','cpas','Hibiscus du conditionnel passé','','Le temps des regrets : « J’aurais voulu venir. » L’auxiliaire se met au conditionnel présent.'],
+['U','T','ipres','Myosotis de l’impératif','','Il donne un ordre ou un conseil, sans dire le sujet : « Chante ! Chantons ! Chantez ! » Trois personnes seulement.'],
+['R','T','ipas','Violette de l’impératif passé','','L’un des temps les plus rares : « Aie fini avant midi ! » L’action doit être terminée à un moment donné.'],
+['U','T','spres','Gerbera du subjonctif','','Il suit souvent « que » pour dire un souhait, un doute ou une obligation : « Il faut que tu viennes. »'],
+['R','T','spas','Nigelle du subjonctif passé','','« Je suis contente que tu sois venu. » L’auxiliaire est au subjonctif présent, et l’action est déjà faite.'],
+['E','T','simp','Dahlia du subjonctif imparfait','','Rare et élégant : « Il fallait qu’elle vînt. » À la 3e personne du singulier, il porte un accent circonflexe.'],
+['E','T','spqp','Zinnia du plus-que-parfait du subjonctif','','La fleur des vieux livres : « Bien qu’il eût couru, il arriva en retard. »'],
+['L','T','medley','La fleur de tous les temps','','On dit que chacun de ses pétales vient d’une saison différente. Seuls les maîtres du medley la voient fleurir.'],
+
+['R','P','🐺','Marie de France','XIIe siècle','L’une des premières femmes à écrire de la poésie en français. Ses lais racontent des amours et des merveilles, dont un loup-garou.'],
+['E','P','🏰','Christine de Pizan','1364 – vers 1430','Elle a vécu de sa plume au Moyen Âge, chose rare. Dans « La Cité des dames » (1405), elle défend l’intelligence des femmes.'],
+['R','P','🔥','Louise Labé','vers 1524 – 1566','Poétesse de Lyon, fille d’un artisan cordier. Ses sonnets parlent d’amour avec feu : « Je vis, je meurs : je me brûle et me noie. »'],
+['C','P','🦊','Jean de La Fontaine','1621 – 1695','Dans ses Fables, les animaux parlent pour faire réfléchir les humains : « La Cigale et la Fourmi », « Le Corbeau et le Renard ».'],
+['C','P','🎭','Molière','1622 – 1673','Auteur, acteur et chef de troupe. Il a fait rire la cour de Louis XIV avec « L’Avare » ou « Le Malade imaginaire ».'],
+['U','P','💌','Madame de Sévigné','1626 – 1696','Elle a écrit des centaines de lettres, surtout à sa fille. On y découvre la vie au temps de Louis XIV.'],
+['C','P','👠','Charles Perrault','1628 – 1703','Ses contes, parus en 1697, ont rendu célèbres « Le Petit Chaperon rouge », « Cendrillon » et « Le Chat botté ».'],
+['U','P','👑','Madame de La Fayette','1634 – 1693','« La Princesse de Clèves » (1678) est souvent vue comme l’un des premiers romans modernes français.'],
+['R','P','📣','Olympe de Gouges','1748 – 1793','En 1791, elle écrit la « Déclaration des droits de la femme et de la citoyenne » : « La femme naît libre et demeure égale à l’homme en droits. »'],
+['C','P','🎠','La comtesse de Ségur','1799 – 1874','Née en Russie, elle commence à publier après cinquante ans. « Les Malheurs de Sophie » a amusé des générations d’enfants.'],
+['L','P','🔔','Victor Hugo','1802 – 1885','Poète, romancier et homme politique. On lui doit « Les Misérables » et « Notre-Dame de Paris ».'],
+['C','P','⚔️','Alexandre Dumas','1802 – 1870','« Un pour tous, tous pour un ! » L’auteur des « Trois Mousquetaires » publiait ses romans en feuilleton dans les journaux.'],
+['U','P','🌾','George Sand','1804 – 1876','Aurore Dupin a choisi un nom d’homme pour signer ses romans, comme « La Mare au diable » et « La Petite Fadette ».'],
+['C','P','🎈','Jules Verne','1828 – 1905','Il a envoyé ses lecteurs au centre de la Terre, sous les mers et autour de la Lune, en imagination. Il aimait aussi naviguer sur son propre bateau.'],
+['U','P','⛵','Arthur Rimbaud','1854 – 1891','Il écrit « Le Bateau ivre » à 16 ans, puis cesse la poésie vers 20 ans pour partir à l’aventure.'],
+['R','P','🍰','Marcel Proust','1871 – 1922','Une madeleine trempée dans du thé réveille ses souvenirs : c’est un passage célèbre d’« À la recherche du temps perdu ».'],
+['U','P','🐈','Colette','1873 – 1954','Romancière et journaliste, elle a écrit sur les chats, les jardins et la liberté. La France lui a fait des obsèques nationales.'],
+['C','P','🦁','Antoine de Saint-Exupéry','1900 – 1944','Aviateur et écrivain. « Le Petit Prince » (1943), avec sa rose et son renard, est traduit dans des centaines de langues.'],
+['C','P','🐦','Jacques Prévert','1900 – 1977','Le poète de « Paroles » joue avec les mots de tous les jours : les cancres, les oiseaux, le petit déjeuner du matin.'],
+['R','P','🏛️','Marguerite Yourcenar','1903 – 1987','Autrice des « Mémoires d’Hadrien ». En 1980, elle est la première femme élue à l’Académie française.'],
+['U','P','🌍','Léopold Sédar Senghor','1906 – 2001','Poète et premier président du Sénégal. Il a aussi été élu à l’Académie française, en 1983.'],
+['U','P','🌋','Aimé Césaire','1913 – 2008','Poète martiniquais, auteur du « Cahier d’un retour au pays natal ». Avec Senghor et Damas, il a porté le mouvement de la négritude.'],
+['E','P','🧩','Georges Perec','1936 – 1982','Il a écrit un roman entier, « La Disparition » (1969), sans jamais utiliser la lettre « e ». Essaie sur une seule phrase !'],
+['E','P','🏅','Annie Ernaux','née en 1940','Elle raconte sa vie et celle de son époque avec des mots simples. En 2022, elle est la première Française à recevoir le prix Nobel de littérature.'],
+
+['R','H','🧱','L’écriture cunéiforme','vers 3300 av. J.-C.','En Mésopotamie, on trace des signes en forme de coins dans l’argile fraîche. C’est l’une des plus anciennes écritures connues.'],
+['U','H','👁️','Les hiéroglyphes','vers 3200 av. J.-C.','Les Égyptiens mêlaient des signes qui valent un son et d’autres qui valent un mot. Il en existait des centaines.'],
+['U','H','🐂','L’alphabet phénicien','vers 1050 av. J.-C.','Vingt-deux lettres, toutes des consonnes. La première, aleph, vient d’une tête de bœuf : c’est l’ancêtre de notre « A ».'],
+['R','H','Ω','Les voyelles grecques','vers 800 av. J.-C.','En adaptant l’alphabet phénicien, les Grecs ont donné des lettres aux voyelles. Le mot « alphabet » vient d’alpha et bêta.'],
+['C','H','🌿','Le papyrus','Égypte antique','Des bandes de tige de roseau croisées, pressées et séchées : on y écrivait à l’encre. Son nom a donné le mot « papier ».'],
+['C','H','📜','Le parchemin','Antiquité et Moyen Âge','Une peau de mouton, de chèvre ou de veau préparée pour écrire. Le mot vient de la ville de Pergame.'],
+['U','H','📄','Le papier','Chine, vers 105','La tradition attribue à Cai Lun la recette du papier d’écorces et de chiffons. Il a mis près de mille ans à arriver en Europe.'],
+['U','H','✒️','La minuscule caroline','vers 800','Au temps de Charlemagne, une écriture claire et ronde se répand. Nos petites lettres d’imprimerie lui ressemblent encore.'],
+['E','H','🤝','Les Serments de Strasbourg','842','Deux petits-fils de Charlemagne se jurent alliance. C’est le plus ancien texte connu écrit dans la langue qui deviendra le français.'],
+['L','H','🖨️','La Bible de Gutenberg','vers 1455','Le premier grand livre imprimé en Europe avec des caractères mobiles en métal. Les livres peuvent enfin se multiplier.'],
+['C','H','ç','La cédille','vers 1530','Venue d’Espagne, elle entre dans l’imprimerie française au XVIe siècle. Son nom veut dire « petit z ».'],
+['R','H','🏰','L’ordonnance de Villers-Cotterêts','1539','François Ier impose le français, à la place du latin, dans les actes de justice et d’administration.'],
+['U','H','🎓','L’Académie française','1635','Fondée par Richelieu pour veiller sur la langue. Ses quarante membres écrivent toujours son dictionnaire.'],
+['E','H','🪨','La pierre de Rosette','1799 – 1822','Le même texte en trois écritures. Retrouvée en 1799, elle aide Champollion à percer le secret des hiéroglyphes en 1822.'],
+['R','H','⠃','L’alphabet braille','1829','Louis Braille, aveugle depuis l’enfance, invente adolescent une écriture en points que l’on lit du bout des doigts.'],
+
+['C','O','🌾','Le calame','Antiquité','Un roseau taillé en pointe. On le trempait dans l’encre ou on l’enfonçait dans l’argile.'],
+['C','O','🪶','La plume d’oie','Moyen Âge – XIXe siècle','Taillée au canif, elle s’usait vite et il fallait souvent la retailler. D’où le mot « plume » pour parler d’un écrivain.'],
+['C','O','🫙','L’encrier','','Le petit pot d’encre de l’écolier. Sur les anciens bureaux d’école, un trou l’empêchait de se renverser.'],
+['C','O','🩹','Le buvard','','Ce papier boit l’encre fraîche pour éviter les taches. Les écoliers le glissaient dans leur cahier.'],
+['C','O','✏️','Le crayon','1795','Nicolas-Jacques Conté fait breveter une mine de graphite et d’argile. Plus il y a d’argile, plus la mine est dure.'],
+['C','O','🧽','La gomme','vers 1770','Avant elle, on effaçait le crayon avec… de la mie de pain !'],
+['C','O','🌀','Le taille-crayon','XIXe siècle','Il remplace le couteau pour refaire la pointe. Ses copeaux en collerette ressemblent à des pétales.'],
+['C','O','🖋️','Le porte-plume','XIXe siècle','Un manche et une plume de métal que l’on trempe dans l’encre : l’outil de l’école de Jules Ferry.'],
+['R','O','💧','Le stylo à plume','1884','L’Américain Lewis Waterman fait breveter un stylo dont l’encre coule régulièrement, sans encrier.'],
+['U','O','🖊️','Le stylo à bille','1938','Le Hongrois László Bíró fait breveter un stylo dont une petite bille étale l’encre en roulant.'],
+['R','O','⌨️','La machine à écrire','années 1870','Avec elle, chaque lettre frappe un ruban d’encre. Les premiers grands succès arrivent aux États-Unis.'],
+['C','O','🅰️','Le clavier AZERTY','fin du XIXe siècle','Il porte le nom de ses six premières lettres. C’est aussi celui de ce jeu !'],
+['C','O','📓','La réglure Seyès','1892','Les grands carreaux des cahiers français portent le nom du libraire Jean-Alexandre Seyès.'],
+['C','O','🪧','L’ardoise','','On y écrit, on efface, on recommence. Pratique pour s’entraîner sans gaspiller de papier.'],
+
+['E','V','✨','Être','','Je suis, j’étais, je fus, je serai : ses formes viennent de plusieurs verbes anciens. C’est le plus irrégulier des verbes français.'],
+['U','V','🎒','Avoir','','Auxiliaire de la plupart des verbes. Au passé simple, « j’eus » ne s’entend que comme un petit « u ».'],
+['R','V','🧭','Aller','','Trois verbes en un : « je vais » et « j’irai » viennent de deux verbes latins différents, vadere et ire.'],
+['U','V','☝️','Falloir','','Il ne se conjugue qu’avec « il » : il faut, il fallait, il faudra. Impossible de le dire avec « je » ou « nous ».'],
+['C','V','🌧️','Pleuvoir','','Il pleut, il plut. Au passé simple, « il plut » est aussi une forme du verbe plaire.'],
+['R','V','🍂','Choir','','L’ancien verbe pour « tomber ». On l’entend dans « Tire la chevillette, la bobinette cherra », du Petit Chaperon rouge.'],
+['R','V','🪦','Gésir','','Il ne vit plus qu’à quelques temps : « il gît », « il gisait ». On le lit sur les vieilles tombes : « Ci-gît… »'],
+['U','V','🔍','Quérir','','Il veut dire « chercher » et ne s’emploie plus qu’à l’infinitif : « aller quérir un médecin ».'],
+['U','V','🚪','Clore','','Fermer. Au présent, « il clôt » porte un accent circonflexe, et le verbe n’a pas de passé simple en usage.'],
+['R','V','🐣','Éclore','','Les œufs et les fleurs éclosent. C’est le verbe préféré de ce jardin.'],
+['C','V','🛠️','Faire','','Attention à « vous faites », jamais « vous faisez ». Et « nous faisons » se prononce « fesons ».'],
+['C','V','💬','Dire','','On dit « vous dites » et « vous redites », mais « vous prédisez » et « vous interdisez ».'],
+['U','V','🏆','Vaincre','','« Il vainc » : un présent sans « t » ni « d » à la fin. Au pluriel, le « c » devient « qu » : nous vainquons.'],
+['U','V','🫧','Bouillir','','L’eau bout, l’eau bouillira. Beaucoup de gens se trompent et disent « bouera » !'],
+['R','V','☕','Moudre','','Je mouds, nous moulons, ils moulent le café. Des formes qui font penser au verbe mouler !'],
+['E','V','🌸','Fleurir','','Un jardin fleurissait, mais un commerce florissait : quand il veut dire « prospérer », ce verbe change de radical à l’imparfait.'],
+
+['C','E','💙','Être fleur bleue','','Être très sentimental, rêver d’amours romantiques.'],
+['C','E','🖐️','À fleur de peau','','Une émotion à fleur de peau se voit tout de suite. « À fleur de » veut dire « presque à la surface de ».'],
+['C','E','☀️','Dans la fleur de l’âge','','En pleine jeunesse, au moment où l’on a le plus de force.'],
+['C','E','🎁','Faire une fleur à quelqu’un','','Lui accorder une faveur, un petit service sans rien demander en échange.'],
+['C','E','💐','Envoyer des fleurs','','Faire des compliments. Et quand on s’envoie des fleurs, c’est qu’on se félicite soi-même !'],
+['C','E','🌹','Envoyer sur les roses','','Repousser quelqu’un sans douceur. Les roses sont jolies, mais elles piquent !'],
+['U','E','🏺','Découvrir le pot aux roses','','Trouver un secret bien caché. L’expression existait déjà au Moyen Âge.'],
+['C','E','💦','Frais comme une rose','','Reposé, en pleine forme, comme une fleur couverte de rosée.'],
+['U','E','🎶','Voir la vie en rose','','Tout trouver beau. Édith Piaf en a fait une chanson célèbre dans le monde entier.'],
+['C','E','🚶','Arriver comme une fleur','','Arriver tranquillement, sans se rendre compte qu’on dérange ou qu’on est en retard.'],
+['C','E','😳','Rouge comme une pivoine','','Tout rouge de timidité, de honte ou de colère.'],
+['C','E','🌵','Pas de roses sans épines','','Il n’y a pas de plaisir sans un peu de peine. Même la conjugaison a ses piquants.'],
+['C','E','🌼','Effeuiller la marguerite','','Arracher ses pétales un par un : « Il m’aime, un peu, beaucoup, passionnément, à la folie, pas du tout. »'],
+['U','E','🎻','Conter fleurette','','Dire des mots doux à quelqu’un pour le séduire. Une fleurette, c’est une petite fleur.'],
+['C','E','💚','Avoir un cœur d’artichaut','','Tomber amoureux très souvent : une feuille pour chacun !'],
+['C','E','🥗','Raconter des salades','','Raconter des mensonges ou des histoires inventées.'],
+
+['C','A','é/er','Mangé ou manger ?','','Remplace par « vendre ». Si tu dis « vendu », écris « é ». Si tu dis « vendre », écris « er ».'],
+['C','A','ai/ais','Chanterai ou chanterais ?','','Change de personne : « nous chanterons » donne le futur, « -ai ». « Nous chanterions » donne le conditionnel, « -ais ».'],
+['C','A','tu…s','Avec « tu », un « s »','','Presque toujours ! Seules exceptions : tu peux, tu veux, tu vaux et leurs cousins, qui prennent un « x ».'],
+['C','A','!','Mange, sans « s »','','À l’impératif, les verbes en « -er » n’ont pas de « s » avec « tu » : mange, va. Mais on écrit « manges-en » et « vas-y ».'],
+['C','A','ç','La cédille des verbes en -cer','','Devant « a » et « o », le « c » prend une cédille pour garder le son « s » : nous lançons, il lançait.'],
+['C','A','ge','Le « e » des verbes en -ger','','Devant « a » et « o », on garde un « e » pour adoucir le « g » : nous mangeons, il nageait.'],
+['U','A','d/t','Il prend ou il peint ?','','Les verbes en « -dre » gardent leur « d » : il prend, il coud. Mais ceux en « -indre » et « -soudre » prennent un « t » : il peint, il résout.'],
+['C','A','+ai','Le secret du futur','','Ses terminaisons ressemblent au verbe avoir : -ai, -as, -a, -ons, -ez, -ont. Souvent, il suffit de les coller à l’infinitif.'],
+['U','A','rr','Le double « r » du futur','','Je courrai, je mourrai, je pourrai, je verrai, j’enverrai : ces futurs prennent deux « r ».'],
+['C','A','ê + e','Avec être, on accorde','','Avec l’auxiliaire être, le participe s’accorde avec le sujet : elle est partie, ils sont partis, elles sont parties.'],
+['R','A','COD','Avec avoir, regarde devant','','Avec avoir, le participe s’accorde seulement si le complément d’objet direct est placé avant : « les fleurs que j’ai cueillies ».'],
+['C','A','a/à','A ou à ?','','Si tu peux dire « avait », écris « a » sans accent : « Il a faim », « Il avait faim ». Sinon, écris « à ».'],
+['C','A','on/ont','On ou ont ?','','Si tu peux dire « avaient », écris « ont ». Si tu peux dire « il », écris « on ».'],
+['C','A','son/sont','Son ou sont ?','','Si tu peux dire « étaient », écris « sont ». Si tu peux dire « mon », écris « son ».'],
+['U','A','si','Les « si » n’aiment pas les « -rais »','','Après « si » de condition, pas de conditionnel : « Si j’avais des ailes, je volerais. »'],
+['U','A','^','Le chapeau de « nous » et « vous »','','Au passé simple, « nous » et « vous » portent un accent circonflexe : nous chantâmes, vous finîtes. « Haïr » fait exception.'],
+['R','A','fût','Fut ou fût ?','','« Il fut » est au passé simple. « Qu’il fût » est au subjonctif imparfait : son accent garde le souvenir d’un ancien « s ».'],
+['R','A','après','Après que, avant que','','« Après que » demande l’indicatif : « après qu’il est parti ». « Avant que » demande le subjonctif : « avant qu’il parte ».']
+];
+const CARTES = CARTES_DATA.map((c, i) => ({ no: i + 1, r: 'CUREL'.indexOf(c[0]), ch: c[1], s: c[2], nom: c[3], date: c[4], txt: c[5] }));
+
+/* ---------- Figurines : des objets d'écriture vivants, chacun avec sa fleur ---------- */
+const FIGURINES = (() => {
+  const yeux = (x, y, e = 9, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="${-e}" r="3.2" fill="#2b1b3f"/><circle cx="${e}" r="3.2" fill="#2b1b3f"/><circle cx="${-e + 1}" cy="-1.2" r="1.1" fill="#fff"/><circle cx="${e + 1}" cy="-1.2" r="1.1" fill="#fff"/><path d="M-4 5q4 4.500 8 0" stroke="#2b1b3f" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${-e - 5}" cy="5" r="3" fill="#ff8aa5" opacity=".6"/><circle cx="${e + 5}" cy="5" r="3" fill="#ff8aa5" opacity=".6"/></g>`;
+  const fl = (f, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${tete(f)}</g>`;
+  const pieds = (c, a = 48, b = 72) => `<ellipse cx="${a}" cy="106" rx="8" ry="5" fill="${c}"/><ellipse cx="${b}" cy="106" rx="8" ry="5" fill="${c}"/>`;
+  return [
+    ['encrier', 0, 'Pivou l’encrier', 'Il a tellement d’histoires en lui qu’il déborde souvent. Sa fleur boit l’encre et change de couleur.', pieds('#2f3f94') + `<path d="M50 42h20v14c18 4 24 16 24 28c0 14-10 20-34 20s-34-6-34-20c0-12 6-24 24-28z" fill="#5b78e0"/><path d="M62 42h8v14c18 4 24 16 24 28c0 14-10 20-34 20c26-8 26-40 2-48z" fill="#3c55b8"/><rect x="45" y="36" width="30" height="9" rx="4" fill="#ffd95a"/><path d="M36 74c-3 6-3 12 0 17" stroke="#c9d6ff" stroke-width="4" fill="none" stroke-linecap="round"/>` + yeux(60, 80) + fl('imp', 60, 24, .46)],
+    ['gomme', 0, 'Mie la gomme', 'Elle pardonne toutes les fautes. Avant, à sa place, on prenait de la mie de pain !', pieds('#d9658f') + '<rect x="28" y="44" width="64" height="60" rx="14" fill="#ffb3cd"/><path d="M60 44h18a14 14 0 0 1 14 14v32a14 14 0 0 1-14 14H60c14-14 14-46 0-60z" fill="#f28bb0"/><path d="M28 74h64v16a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14z" fill="#4fa3e0"/><path d="M66 74h26v16a14 14 0 0 1-14 14H62c6-8 7-20 4-30z" fill="#2f7fbd"/>' + yeux(60, 60) + fl('ipres', 86, 40, .38)],
+    ['crayon', 0, 'Taillefine le crayon', 'Plus il écrit, plus il rapetisse, et plus il a de choses à raconter.', pieds('#c98a12', 52, 68) + '<path d="M44 38h32v66H44z" fill="#ffc83a"/><path d="M62 38h14v66H62z" fill="#e8a21a"/><path d="M44 38L60 8l16 30z" fill="#ffe3c0"/><path d="M60 8l16 30H63z" fill="#f0c597"/><path d="M54.500 18L60 8l5.500 10z" fill="#d92652"/><rect x="44" y="94" width="32" height="10" fill="#ff8fae"/>' + yeux(60, 60, 8) + fl('fut', 80, 86, .4)],
+    ['ardoise', 0, 'Craie l’ardoise', 'Elle oublie tout à chaque récréation, alors elle apprend tout de nouveau avec joie.', pieds('#7a4a22', 40, 80) + '<rect x="22" y="34" width="76" height="68" rx="8" fill="#b87a3d"/><path d="M80 34h10a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8H60z" fill="#96602c"/><rect x="30" y="42" width="60" height="52" rx="4" fill="#27453b"/><path d="M36 84h22M64 84h14" stroke="#e9f2e4" stroke-width="2.500" stroke-linecap="round"/>' + '<g fill="#fff"><circle cx="51" cy="62" r="3.500"/><circle cx="69" cy="62" r="3.500"/></g><path d="M55 69q5 5 10 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/>' + fl('pres', 28, 36, .4)],
+    ['cahier', 1, 'Seyès le cahier', 'Il range ses pétales bien droits sur ses grands carreaux et garde les secrets de tout le monde.', pieds('#1c6b8f', 46, 78) + '<rect x="28" y="30" width="66" height="74" rx="7" fill="#2f9ec9"/><path d="M78 30h9a7 7 0 0 1 7 7v60a7 7 0 0 1-7 7H56c22-16 28-50 22-74z" fill="#1f7ea6"/><rect x="28" y="30" width="12" height="74" rx="5" fill="#16597a"/><rect x="48" y="40" width="38" height="16" rx="4" fill="#fffaf0"/><path d="M53 46h28M53 51h18" stroke="#86c4f2" stroke-width="2"/>' + yeux(67, 76) + fl('pqp', 90, 34, .42)],
+    ['plume', 1, 'Colibri la plume', 'Elle vole de ligne en ligne. On dit qu’elle a appris à écrire en chatouillant les nuages.', '<path d="M42 104c8-30 6-60 34-92c18 22 14 58-18 76l-8 18z" fill="#8fe0d2"/><path d="M76 12c18 22 14 58-18 76l-3 6C66 66 74 40 76 12z" fill="#4dbfae"/><path d="M76 12C66 44 56 72 46 108" stroke="#fffaf0" stroke-width="3" fill="none"/><path d="M49 92l-7 18l12-12z" fill="#ffd95a"/>' + yeux(68, 52, 7, .9) + fl('ipas', 48, 74, .44)],
+    ['parchemin', 1, 'Rouleau le parchemin', 'Très vieux et très bavard. Il parle au passé antérieur dès le petit déjeuner.', '<path d="M34 34h54v62H34z" fill="#ffe9bd"/><path d="M70 34h18v62H64c10-18 12-42 6-62z" fill="#efcf94"/><rect x="26" y="24" width="70" height="15" rx="7.500" fill="#e0b26a"/><rect x="26" y="92" width="70" height="15" rx="7.500" fill="#e0b26a"/><circle cx="27" cy="31.500" r="8" fill="#c08c42"/><circle cx="95" cy="99.500" r="8" fill="#c08c42"/><path d="M44 80h34M44 86h22" stroke="#b98d52" stroke-width="2.500" stroke-linecap="round"/>' + yeux(61, 58) + fl('pa', 88, 34, .42)],
+    ['stylo', 2, 'Waterlys le stylo', 'Un nénuphar a poussé dans son réservoir. Depuis, il écrit des poèmes aquatiques.', pieds('#4a2489', 50, 70) + '<path d="M42 44a18 18 0 0 1 36 0v60H42z" fill="#8f5be0"/><path d="M62 26a18 18 0 0 1 16 18v60H60c6-24 8-52 2-78z" fill="#6a3bb8"/><rect x="42" y="66" width="36" height="7" fill="#ffd95a"/><path d="M76 40h7v30" stroke="#ffd95a" stroke-width="5" fill="none" stroke-linecap="round"/>' + yeux(59, 50, 8) + fl('spas', 60, 90, .46)],
+    ['machine', 2, 'Clac la machine à écrire', 'Tac tac tac, ding ! Chaque fois qu’elle finit une ligne, une fleur s’ouvre.', '<rect x="38" y="18" width="44" height="34" rx="3" fill="#fffaf0"/><path d="M44 27h30M44 34h20" stroke="#b9c7bf" stroke-width="2.500"/><rect x="24" y="44" width="72" height="14" rx="7" fill="#2a5e4b"/><path d="M28 54h64l8 46a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="#3f9b78"/><path d="M74 54h18l8 46a6 6 0 0 1-6 6H66c10-14 12-36 8-52z" fill="#2c7a5c"/><g fill="#fffaf0"><circle cx="36" cy="88" r="4.500"/><circle cx="48" cy="88" r="4.500"/><circle cx="60" cy="88" r="4.500"/><circle cx="72" cy="88" r="4.500"/><circle cx="84" cy="88" r="4.500"/><circle cx="42" cy="98" r="4.500"/><circle cx="54" cy="98" r="4.500"/><circle cx="66" cy="98" r="4.500"/><circle cx="78" cy="98" r="4.500"/></g>' + yeux(60, 68) + fl('ps', 92, 44, .44)],
+    ['lampe', 2, 'Veilleuse la lampe', 'Elle reste allumée pour ceux qui veulent finir encore un chapitre. Juste un.', '<path d="M20 96L40 40h40l20 56z" fill="#ffe98a" opacity=".45"/><rect x="55" y="54" width="10" height="44" fill="#c08c42"/><ellipse cx="60" cy="102" rx="26" ry="8" fill="#96602c"/><path d="M44 22h32l18 38H26z" fill="#ff7a59"/><path d="M64 22h12l18 38H68c4-12 2-26-4-38z" fill="#dc5535"/><circle cx="60" cy="19" r="5" fill="#ffd95a"/>' + yeux(60, 44) + fl('fa', 60, 92, .4)],
+    ['grimoire', 3, 'Grimoire des verbes', 'Il connaît toutes les conjugaisons, même celles qu’on n’a pas encore inventées.', pieds('#3a1660', 44, 78) + '<rect x="24" y="24" width="74" height="80" rx="8" fill="#6c3fb5"/><path d="M78 24h12a8 8 0 0 1 8 8v64a8 8 0 0 1-8 8H56c26-18 32-54 22-80z" fill="#4e2a8c"/><path d="M24 92h74v4a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8z" fill="#fff0d2"/><rect x="24" y="24" width="10" height="80" rx="4" fill="#ffd95a"/><path d="M98 24L82 24L98 40zM98 90L82 90L98 74z" fill="#ffd95a"/><path d="M92 58h12v14H92z" fill="#ffd95a"/>' + yeux(64, 76) + fl('simp', 64, 46, .44)],
+    ['reine', 4, 'La Muse de tous les temps', 'Elle souffle les mots aux poètes. Là où elle passe, les seize fleurs s’ouvrent en même temps.', '<circle cx="60" cy="58" r="50" fill="#fff3a8" opacity=".55"/><path d="M60 52c-14 10-26 32-28 52q14 6 28 6t28-6c-2-20-14-42-28-52z" fill="#ff8ad0"/><path d="M60 52c8 16 10 38 2 58q14 0 26-6c-2-20-14-42-28-52z" fill="#d956a8"/><path d="M46 68L30 80M74 68l14-12" stroke="#ffd9b8" stroke-width="6" stroke-linecap="round"/><path d="M84 62c4-16 10-26 18-34c4 14-2 28-14 38z" fill="#8fe0d2"/><circle cx="60" cy="40" r="17" fill="#ffd9b8"/><path d="M42 42c-3-26 39-28 36 0c-8-2-16-6-19-11c-3 6-10 9-17 11z" fill="#b5532a"/>' + yeux(60, 43, 7, .8) + [['pres', 42], ['cpas', 51], ['cpres', 60], ['pqp', 69], ['fut', 78]].map(([f, x], i) => fl(f, x, 24 - [0, 5, 7, 5, 0][i], .17)).join('') + fl('medley', 60, 90, .3)]
+  ].map(([id, r, nom, txt, g]) => ({ id, r, nom, txt, svg: `<svg viewBox="0 0 120 116" aria-hidden="true"><ellipse cx="60" cy="109" rx="42" ry="6" fill="#123c2b" opacity=".18"/>${g}</svg>` }));
+})();
+if (typeof module !== 'undefined') module.exports = { CARTES };

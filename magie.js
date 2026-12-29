@@ -68,6 +68,9 @@ const sons = {
   juste: serie => { const b = Math.min(6, serie - 1); [0, 2, 4].forEach((k, i) => { note(GAMME[b + k], i * .07, .45); note(GAMME[b + k] * 2, i * .07, .25, 'sine', .04); }); },
   faux: () => { note(233, 0, .3, 'sine', .14); note(175, .13, .4, 'sine', .14); },
   compte: () => note(523, 0, .2), partez: () => { note(1046, 0, .4); note(1568, .06, .4, 'sine', .06); },
+  dechire: () => { for (let i = 0; i < 7; i++) note(300 + i * 190, i * .025, .08, 'sawtooth', .025); },
+  carte: r => { const n = [[4], [4, 5], [3, 5, 7], [2, 4, 6, 8], [0, 3, 5, 7, 8, 10]][r]; n.forEach((k, i) => note(GAMME[k], i * .075, .4 + r * .12, 'triangle', .08)); },
+  piece: i => { note(1318, i * .09, .12, 'sine', .07); note(1760, i * .09 + .05, .2, 'sine', .07); },
   palier: () => GAMME.forEach((f, i) => note(f, i * .035, .5, 'sine', .05)),
   fete: () => { [0, 2, 3, 5, 7, 8, 10].forEach((k, i) => { note(GAMME[k], i * .1, .7); note(GAMME[k] / 2, i * .1, .6, 'sine', .07); }); [5, 7, 8, 10].forEach(k => note(GAMME[k], .85, 1.6, 'triangle', .06)); }
 };
