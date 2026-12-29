@@ -47,6 +47,11 @@ const Profils = (() => {
     const p = Store.get('cae.profiles', null);
     if (Array.isArray(p)) { const ids = new Set(p.map(q => q.id)), n = res.length; res = res.filter(r => ids.has(r.pid)); if (res.length !== n) Store.set('cj.res', res); }
   }
+  /* Collection : { pid: { g, r, m (jetons), sachets (offerts), jour, gemme (derniers jours servis), cartes: { no: { n (exemplaires en main), e (effet) } }, figs: { id: n } } } */
+  let coll = Store.get('cj.coll', {}); if (!coll || typeof coll !== 'object' || Array.isArray(coll)) coll = {};
+  { const p = Store.get('cae.profiles', null); if (Array.isArray(p)) { const ids = new Set(p.map(q => q.id)); let n = 0; for (const k in coll) if (!ids.has(k)) { delete coll[k]; n++; } if (n) Store.set('cj.coll', coll); } }
+  const bourse = () => id && courant() ? coll[id] || (coll[id] = { g: 0, r: 0, m: 0, sachets: 1, jour: '', gemme: '', cartes: {}, figs: {} }) : null;
+  const sauve = () => Store.set('cj.coll', coll);
   const mieux = (d, a, b) => d ? a > b : a < b;
   const record = (pid, m, n, d) => res.reduce((b, r) => r.pid === pid && r.m === m && r.n === n && r.d === d && (b == null || mieux(d, r.v, b)) ? r.v : b, null);
   function ajouter(r) {
@@ -61,7 +66,7 @@ const Profils = (() => {
   /* Efface les résultats de ce jeu ; le profil aussi s'il n'a jamais servi dans Calculs. */
   const ailleurs = pid => liste(Store.get('cae.scores', [])).some(s => s.pid === pid) || pid in (Store.get('cae.coll', {}) || {});
   function effacer() {
-    res = res.filter(r => r.pid !== id); Store.set('cj.res', res);
+    res = res.filter(r => r.pid !== id); Store.set('cj.res', res); delete coll[id]; sauve();
     if (!ailleurs(id)) { memoire = tous().filter(p => p.id !== id); Store.set('cae.profiles', memoire); if (Store.get('cae.current', null) === id) Store.set('cae.current', memoire[0] ? memoire[0].id : null); choisir(memoire[0] ? memoire[0].id : null); }
   }
   function avatar(p) {
@@ -71,5 +76,5 @@ const Profils = (() => {
     else s.textContent = String(p && p.name || '?').trim().charAt(0).toUpperCase();
     return s;
   }
-  return { tous, courant, choisir, creer, record, ajouter, etoiles, effacer, ailleurs, avatar, mieux };
+  return { tous, courant, choisir, creer, record, ajouter, etoiles, effacer, ailleurs, avatar, mieux, bourse, sauve };
 })();
