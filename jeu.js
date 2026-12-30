@@ -112,7 +112,7 @@ function suivant() {
   G.n++; G.txt = ''; G.corrige = false; G.depuis = performance.now();
   $('#lab').textContent = nomTemps(G.q.temps) + (G.q.tu ? ', avec « ' + G.q.tu + ' »' : '');
   const b = document.createElement('b'); b.textContent = '[' + G.q.inf + ']'; $('#phrase').textContent = G.q.debut; $('#phrase').append(b, ' …');
-  $('#card').classList.remove('fixing'); ['#fix', '#why', '#aussi'].forEach(s => { $(s).hidden = true; }); $('#ok').textContent = 'Valider'; ecrit();
+  $('#card').classList.remove('fixing'); ['#fix', '#why', '#aussi', '#gRegle'].forEach(s => { $(s).hidden = true; }); $('#ok').textContent = 'Valider'; ecrit();
   fee.classList.remove('triste');
 }
 function ecrit() {
@@ -174,7 +174,7 @@ function faux(c, q, t) {
   const i = commun(bonne, t); let j = 0; while (j < bonne.length - i && j < t.length - i && bonne[bonne.length - 1 - j] === t[t.length - 1 - j]) j++;
   const f = $('#fix'), m = document.createElement('mark'); f.textContent = bonne.slice(0, i); m.textContent = bonne.slice(i, bonne.length - j); if (m.textContent) f.append(m); f.append(bonne.slice(bonne.length - j));
   $('#why').textContent = pourquoi(q, t, bonne); $('#aussi').textContent = 'Aussi juste : ' + q.reponses.filter(r => r !== bonne).join(', ');
-  f.hidden = $('#why').hidden = false; $('#aussi').hidden = q.reponses.length < 2;
+  f.hidden = $('#why').hidden = $('#gRegle').hidden = false; $('#aussi').hidden = q.reponses.length < 2;
   c.classList.add('fixing'); c.classList.remove('shake', 'bien'); void c.offsetWidth; c.classList.add('shake'); $('#ok').textContent = 'Continuer';
 }
 function mot(t) { const w = $('#cheer'); w.textContent = t; w.classList.remove('show'); void w.offsetWidth; w.classList.add('show'); }
@@ -183,7 +183,7 @@ function commence() {
   puisJouer = false; const r = ++run;
   G = { on: false, score: 0, ok: 0, ko: 0, serie: 0, n: 0, ms: 0, depuis: 0, sec: SEC[sel.du], revoir: [], fautes: new Map(), vues: new Set(), q: null, txt: '' };
   $('#plant').innerHTML = plante(sel.m); magie(0); $('#lab').textContent = nomTemps(sel.m); $('#phrase').textContent = ''; $('#card').classList.remove('fixing', 'shake', 'bien');
-  ['#fix', '#why', '#aussi'].forEach(s => { $(s).hidden = true; }); ecrit(); $('#ok').textContent = 'Valider'; $('#clock').textContent = G.sec ? G.sec + ' s' : '0,0 s';
+  ['#fix', '#why', '#aussi', '#gRegle'].forEach(s => { $(s).hidden = true; }); ecrit(); $('#ok').textContent = 'Valider'; $('#clock').textContent = G.sec ? G.sec + ' s' : '0,0 s';
   montre('game'); pousse(); fee.classList.remove('triste', 'sort'); placeFee();
   if (document.activeElement) document.activeElement.blur();
   const c = $('#count'); c.hidden = false; c.textContent = '';
@@ -224,8 +224,8 @@ $('#ok').onclick = valide; $('#start').onclick = commence; $('#again').onclick =
 /* Clavier d'ordinateur, touches mortes ^ et ¨ comprises */
 let morte = '';
 addEventListener('keydown', e => {
-  if (ecran !== 'game' || dlg.open || e.ctrlKey || e.metaKey || e.key === 'Tab') return;
-  const quitte = document.activeElement === $('#quit');
+  if (ecran !== 'game' || $('dialog[open]') || e.ctrlKey || e.metaKey || e.key === 'Tab') return;
+  const quitte = [$('#quit'), $('#gRegle')].includes(document.activeElement);
   if (quitte && (e.key === 'Enter' || e.key === ' ')) return;
   if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) valide(); return; }
   if (e.key === 'Backspace') { e.preventDefault(); tape('del'); return; }
@@ -235,6 +235,12 @@ addEventListener('keydown', e => {
   if (morte) { const c = (k + morte).normalize('NFC'); if (c.length === 1) k = c; morte = ''; }
   if (/[a-zàâçéèêëîïôûùü]/.test(k)) tape(k);
 });
+/* ---------- Règles ---------- */
+$('#vRegle').onclick = () => Regles.ouvre(sel.m);
+$('#gRegle').onclick = () => { if (G && G.corrige) Regles.ouvre(G.q.temps, G.q.inf); };
+$('#eRegle').onclick = () => { const f = G && [...G.fautes.values()][0]; if (f) Regles.ouvre(f[0].temps, f[0].inf); };
+$('#regle').addEventListener('close', () => { if (ecran === 'game' && document.activeElement) document.activeElement.blur(); });
+
 /* ---------- Collection ---------- */
 function collection() { if (!Profils.courant()) { puisJouer = false; ouvreJoueurs(true); return; } run++; G = null; magie(2); Collection.affiche(Collection.pret() ? 'boutique' : null); montre('coll'); }
 $('#vColl').onclick = collection; $('#endColl').onclick = collection; $('#cRetour').onclick = menu;
