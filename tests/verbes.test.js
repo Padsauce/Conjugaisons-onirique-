@@ -20,6 +20,12 @@ for (let n = 0; n < 3; n++) for (const t of [...E.TEMPS.map(x => x.id), 'medley'
   assert.strictEqual(/j’$/.test(q.debut), /\bj/.test(q.debut.slice(-3)) && /^[aeiouàâéèêîô]/.test(q.reponses[0]) && !/je $/.test(q.debut), JSON.stringify(q));
   assert(!/que (il|elle|on)/.test(q.debut), q.debut);
 }
+const { FICHES } = (global.Verbes = E, require('../regles.js'));
+for (const t of E.TEMPS) {   // chaque temps a sa fiche ; un temps composé montre le bon auxiliaire, un temps simple ses terminaisons
+  const f = FICHES[t.id]; assert(f && f.quand && f.ex.includes('**') && f.form && f.pieges.length, t.id);
+  if (t.compose) assert.strictEqual(f.aux, t.simple, t.id);
+  for (const [q, l] of f.fins || []) assert.strictEqual(l.split(' ').length, 6, t.id + q);
+}
 let L; try { L = require('french-verbs-lefff/dist/conjugations.json'); } catch (e) { console.log('Lefff absent : contrôle du dictionnaire sauté.'); }
 if (L) {
   let n = 0; const code = { P: 'P', I: 'I', F: 'F', C: 'C', U: 'S', S: 'J', T: 'T', Y: 'Y' };

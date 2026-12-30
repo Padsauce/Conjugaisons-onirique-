@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Conjugaisons oniriques</title>
 <meta name="claude:search" content="Jeu de conjugaison française dans un jardin enchanté. On lit un début de phrase avec un verbe à l'infinitif entre crochets, on écrit la forme conjuguée sur un clavier AZERTY avec accents, puis on valide. Une fée fait pousser un pétale par bonne réponse et le ciel passe du jour à la nuit magique. Seize temps, un medley, trois niveaux de verbes, records par joueur, et une collection de 120 cartes et 12 figurines sur l'écriture à gagner en jouant.">
 <meta name="description" content="Un jeu pour apprendre la conjugaison française dans un jardin enchanté : 16 temps, un medley, trois niveaux de verbes.">
-<meta name="theme-color" content="#134a32">
+<meta name="theme-color" content="#33237f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,7 +27,7 @@
   <div class="dock">
     <div class="seg" id="lv" role="group" aria-label="Verbes"></div>
     <div class="seg" id="du" role="group" aria-label="Durée"></div>
-    <button class="go" id="start"></button>
+    <div class="jouer"><button class="go" id="start"></button><button class="plain" id="vRegle">Règle</button></div>
     <p class="note" id="note" aria-live="polite"></p>
   </div>
 </main>
@@ -35,7 +37,7 @@
   <div class="plant" id="zone"><svg id="plant" viewBox="0 0 300 226" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><div class="fee" id="fee"></div><span class="cheer" id="cheer" aria-live="polite"></span></div>
   <div class="card" id="card" aria-live="polite">
     <span class="lab" id="lab"></span><p class="phrase" id="phrase"></p><div class="typed" id="typed"></div>
-    <p class="why" id="why" hidden></p><p class="fix" id="fix" hidden></p><p class="aussi" id="aussi" hidden></p>
+    <p class="why" id="why" hidden></p><p class="fix" id="fix" hidden></p><p class="aussi" id="aussi" hidden></p><button class="lien" id="gRegle" hidden>Voir la règle</button>
   </div>
   <div class="keys" id="keys"></div>
   <div class="count" id="count" hidden></div>
@@ -46,7 +48,7 @@
   <h1 id="endTitle"></h1>
   <div class="bed"><p id="endMode"></p><div class="big" id="endBig"></div><p id="endSub"></p><p id="endBest"></p><div class="gains" id="gains"></div></div>
   <button class="go" id="again">Rejouer</button><div class="duo"><button class="plain" id="back">Menu</button><button class="plain" id="endColl">Ma collection</button></div>
-  <div class="bed" id="revBox" hidden><h2>À revoir</h2><ul class="rev" id="rev"></ul></div>
+  <div class="bed" id="revBox" hidden><h2>À revoir</h2><ul class="rev" id="rev"></ul><button class="lien" id="eRegle">Voir la règle</button></div>
 </main>
 
 <main class="screen" id="coll" hidden>
@@ -55,6 +57,12 @@
   <div class="contenu" id="contenu" role="tabpanel"></div>
 </main>
 <div id="ouvre" role="dialog" aria-modal="true" aria-label="Ouverture" hidden></div>
+<dialog id="regle" aria-labelledby="rTitre">
+  <div class="rTete"><span id="rFleur"></span><div><span id="rMode"></span><h2 id="rTitre"></h2></div><button class="plain" id="rFermer">Fermer</button></div>
+  <label for="rTemps">Temps</label><select id="rTemps"></select>
+  <div id="rCorps"></div>
+  <section id="rConj"><label for="rVerbe">Conjugaison du verbe</label><select id="rVerbe"></select><div id="rTable" aria-live="polite"></div></section>
+</dialog>
 <dialog id="fiche" aria-label="Détail"></dialog>
 
 <dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau joueur</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
@@ -66,6 +74,7 @@
 <script src="cartes.js"></script>
 <script src="profils.js"></script>
 <script src="collection.js"></script>
+<script src="regles.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>
