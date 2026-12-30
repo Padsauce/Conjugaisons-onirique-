@@ -12,6 +12,8 @@ let ecran = 'menu', G = null, run = 0;
 
 $('#paysage').innerHTML = PAYSAGE; document.querySelectorAll('.fee').forEach(f => { f.innerHTML = FEE; });
 $('#nom').textContent = NOM;
+/* la barre du navigateur suit la couleur du ciel */
+new MutationObserver(() => { const c = ['#ffb7d0', '#b66fd6', '#33237f', '#140f45'][document.body.dataset.magie]; $('meta[name="theme-color"]').content = document.documentElement.style.backgroundColor = c; }).observe(document.body, { attributeFilter: ['data-magie'] });
 const magie = n => { document.body.dataset.magie = n; Magie.niveau = n; };
 function sol() {
   const y = ecran === 'game' ? $('#card').getBoundingClientRect().top + 14 : ecran === 'menu' ? $('#beds').getBoundingClientRect().top + 24 : ecran === 'coll' ? $('#contenu').getBoundingClientRect().top + 60 : innerHeight;
