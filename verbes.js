@@ -1,6 +1,7 @@
 /* Moteur de conjugaison et phrases du jeu. Aucun accès à la page : ce fichier se teste avec Node (voir tests/). */
 'use strict';
 const Verbes = (() => {
+const FINS = typeof Fins !== 'undefined' ? Fins : require('./fins.js');
 /* ---------- Les 16 temps ----------
    simple : temps simple utilisé (seul, ou pour l'auxiliaire quand « compose » est vrai). */
 const TEMPS = [
@@ -246,7 +247,14 @@ const pick = a => a[Math.floor(alea() * a.length)];
 const voyelle = s => /^[aeiouyàâéèêëîïôûœ]/i.test(s);
 const PERSONNES = ['je', 'tu', 'il, elle', 'nous', 'vous', 'ils, elles'];
 
-/* Une question : { cle, temps, inf, niveau, debut, reponses, tu, p, compose } — tu : « tu », « nous » ou « vous » à l'impératif, sinon ''. */
+/* La fin de la phrase. Rend aussi le début : « Dans le jardin » laisse sa place quand la fin dit déjà un lieu. */
+const LIEU = /^(aux? |à la (belle|bib|fête|font)|en haut|dans |sur |sous |près |vers |jusqu|chez |autour )/;
+function finDe(debut, inf, id, simple) {
+  const f = pick(FINS.F[inf]), s = id === 'pa' ? ', ' + pick(FINS.SUITES) : '';
+  if (LIEU.test(f)) debut = debut.replace('Dans le jardin,', 'Aujourd’hui,');
+  return [debut, ' ' + f + s + (simple === 'Y' || /^Pourvu/.test(debut) ? '\u00a0!' : '.')];
+}
+/* Une question : { cle, temps, inf, niveau, debut, fin, reponses, tu, p, compose } — tu : « tu », « nous » ou « vous » à l'impératif, sinon ''. */
 function question(tempsId, niveau, evite) {
   const id = tempsId === 'medley' ? pick(MEDLEY[niveau]) : tempsId;
   return tire(id, NIVEAUX[niveau], niveau, evite) || (evite ? question(tempsId, niveau, null) : null);
@@ -272,7 +280,8 @@ function tire(id, verbes, niveau, evite) {
     // « le lutin et toi » : plusieurs personnes, donc toujours un pluriel
     if (genre === 'm+' && t.compose && V[inf].aux === 'être') reponses.splice(0, reponses.length, reponses[0].replace(/s?$/, 's'));
     if (genre && p === 4 && t.simple === 'Y' && t.compose && V[inf].aux === 'être') reponses.splice(0, reponses.length, reponses[0].replace(/s?$/, 's'));
-    return { cle, temps: id, inf, niveau, debut, reponses, tu, p, compose: !!t.compose };
+    let fin; [debut, fin] = finDe(debut, inf, id, t.simple);
+    return { cle, temps: id, inf, niveau, debut, fin, reponses, tu, p, compose: !!t.compose };
   }
   return null;
 }

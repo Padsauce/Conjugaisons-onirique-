@@ -204,3 +204,6 @@ select{font:inherit;font-weight:700;font-size:18px;width:100%;min-height:48px;bo
 /* Classement en ligne et famille */
 .rg{width:28px;flex:none;text-align:center;font-weight:800}#recs .duo{margin-top:8px}#recs .duo .plain{min-height:46px;background:#e6f5df}.rangs .rien{padding:12px 0;font-weight:700;text-align:center}.rangs a.plain{display:grid;place-items:center;text-decoration:none;color:var(--ink);margin-top:12px}.rangs li small{color:var(--soft);font-weight:700}
 .titres{gap:6px}.titres .choix{flex:1;text-align:left}.titres .pill{padding:2px 11px;flex:none}.seg:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}.rangs a.plain{background:#f1ecd9}
+/* La carte garde toute sa hauteur ; sur un petit écran, le paysage se réduit et la solution se resserre */
+.card{flex:none}
+@media (max-height:680px){.plant{min-height:44px}.fixing .phrase{font-size:18px;line-height:1.15}.fixing .typed{font-size:17px;line-height:1.1}.fixing .fix{font-size:23px}.card.fixing{padding:7px 12px;gap:1px}}
