@@ -65,11 +65,11 @@ function achete(k) {
 const etoiles = r => `<span class="ra" role="img" aria-label="${RARETES[r].nom}">${'<i></i>'.repeat(r + 1)}</span>`;
 function carte(c, e = 0, grand = false) {
   const h = CHAPITRES[c.ch], d = el('div', 'carte r' + c.r + ' e' + e + (grand ? ' grand' : '')); d.style.cssText = `--c:${h.c};--f:${h.f};--r:${RARETES[c.r].c}`;
-  const mot = /^[\p{L}\d+/!…^ ]+$/u.test(c.s) && c.ch !== 'T';
+  const mot = /^[\p{L}\d+/!…^’ ]+$/u.test(c.s) && c.ch !== 'T';
   const art = c.ch === 'T' ? `<svg viewBox="-50 -50 100 100" aria-hidden="true">${tete(c.s)}</svg>`
     : `<svg viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45})" fill="var(--f)" d="M0 0C-24-14-23-47 0-49S24-14 0 0z"/>`).join('')}<circle r="29" fill="#fffaf0"/></svg><span class="signe${mot ? ' mot' : ''}"></span>`;
   d.innerHTML = `<div class="haut"><span>${c.no}</span>${etoiles(c.r)}</div><div class="art">${art}</div><b class="nom"></b>${grand ? '<span class="date"></span><p class="txt"></p><span class="pied"></span>' : ''}${e ? '<span class="reflet"></span>' : ''}`;
-  const s = d.querySelector('.signe'); if (s) { s.textContent = c.s; if (mot && c.s.length > 3) s.style.fontSize = 62 / c.s.length + 'cqw'; }
+  const s = d.querySelector('.signe'); if (s) { s.textContent = c.s; if (mot && c.s.length > 3) s.style.fontSize = (grand ? 40 : 62) / c.s.length + 'cqw'; }
   d.querySelector('.nom').textContent = c.nom;
   if (grand) { d.querySelector('.date').textContent = c.date; d.querySelector('.txt').textContent = c.txt; d.querySelector('.pied').textContent = h.nom + ' · ' + RARETES[c.r].nom + (e ? ' · ' + EFFETS[e] : ''); }
   return d;
