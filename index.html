@@ -15,18 +15,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body data-magie="2">
 <div id="paysage"></div>
 
+<main class="screen" id="intro" hidden>
+  <div class="fee"></div>
+  <h1 class="logo"></h1>
+  <p class="accroche">Le jeu de conjugaison du jardin enchanté. Apprends tous les temps en t’amusant !</p>
+  <ul class="bed regles">
+    <li><span aria-hidden="true">✏️</span><p>Lis le début de phrase et écris le verbe entre crochets, en entier. Il est jugé seulement quand tu touches <b>Valider</b>.</p></li>
+    <li><span aria-hidden="true">✨</span><p>Bonne réponse : <b>+1 point</b>. Une erreur ne retire rien : le jeu te montre la bonne forme et la règle.</p></li>
+    <li><span aria-hidden="true">⏱️</span><p>Atteins <b>10 points</b> le plus vite possible, ou fais un maximum de points en <b>1 ou 2 minutes</b>.</p></li>
+    <li><span aria-hidden="true">🌱</span><p>Chaque temps cache une graine. Fais-la fleurir, puis collectionne des cartes et des figurines !</p></li>
+  </ul>
+  <button class="go" id="bienvenue">Créer mon profil</button>
+</main>
+
 <main class="screen" id="menu">
-  <div class="barre"><button class="pill" id="who"></button><span class="droite"><button class="pill" id="vColl">Collection</button><button class="pill rond" id="son" aria-label="Son" aria-pressed="true"></button></span></div>
-  <div class="affiche"><h1 id="nom"></h1><div class="fee"></div></div>
+  <div class="affiche"><h1 class="logo"></h1><div class="fee"></div><button class="pill rond" id="opt" aria-label="Options et crédits"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+  <div class="joueur"><button id="who"></button><button class="pill" id="changer">Changer</button></div>
+  <button class="maColl" id="vColl"></button>
+  <p class="choix">Choisis un temps</p>
   <div class="bed" id="beds"></div>
+  <div class="bed" id="recs"></div>
   <div class="dock">
+    <p class="choix">Et un mode de jeu</p>
     <div class="seg" id="du" role="group" aria-label="Durée"></div>
-    <div class="jouer"><button class="go" id="start"></button><button class="plain" id="vRegle">Règle</button></div>
+    <div class="jouer"><button class="go" id="start">C’est parti !</button><button class="plain" id="vRegle">Règle</button></div>
     <p class="note" id="note" aria-live="polite"></p>
   </div>
 </main>
@@ -56,6 +73,11 @@
   <div class="contenu" id="contenu" role="tabpanel"></div>
 </main>
 <div id="ouvre" role="dialog" aria-modal="true" aria-label="Ouverture" hidden></div>
+<dialog id="options" aria-labelledby="oTitre"><h2 id="oTitre">Options</h2>
+  <button class="ligne" id="son" role="switch" aria-checked="true"></button>
+  <h3>Crédits</h3><p><b>Marckorel</b> : idée, conception et tests<br><b>Claude</b> (Anthropic) : développement</p><p class="petit" id="version"></p>
+  <button class="plain" id="oFermer">Fermer</button></dialog>
+<div id="maj" role="status" hidden>✨ Nouvelle version, mise à jour…</div>
 <dialog id="regle" aria-labelledby="rTitre">
   <div class="rTete"><span id="rFleur"></span><div><span id="rMode"></span><h2 id="rTitre"></h2></div><button class="plain" id="rFermer">Fermer</button></div>
   <label for="rTemps">Temps</label><select id="rTemps"></select>
@@ -64,16 +86,16 @@
 </dialog>
 <dialog id="fiche" aria-label="Détail"></dialog>
 
-<dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau joueur</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
-<form id="jForm" hidden><h2>Nouveau joueur</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" autocomplete="off" spellcheck="false"><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">C’est parti !</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
+<dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau profil</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
+<form id="jForm" hidden><h2 id="fTitre">Nouveau profil</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" placeholder="Ex. Léa ou Fée Turbo" autocomplete="off" spellcheck="false"><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">Enregistrer</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
 <canvas id="magie" aria-hidden="true"></canvas>
-<script src="verbes.js"></script>
-<script src="decor.js"></script>
-<script src="magie.js"></script>
-<script src="cartes.js"></script>
-<script src="profils.js"></script>
-<script src="collection.js"></script>
-<script src="regles.js"></script>
-<script src="jeu.js"></script>
+<script src="verbes.js?v=6"></script>
+<script src="decor.js?v=6"></script>
+<script src="magie.js?v=6"></script>
+<script src="cartes.js?v=6"></script>
+<script src="profils.js?v=6"></script>
+<script src="collection.js?v=6"></script>
+<script src="regles.js?v=6"></script>
+<script src="jeu.js?v=6"></script>
 </body>
 </html>

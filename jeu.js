@@ -1,5 +1,6 @@
 /* Le jeu : menu, partie, écran de fin. */
 'use strict';
+const moi = document.currentScript.src;
 {
 const NOM = 'Conjugaisons oniriques';   // nom provisoire : à changer ici, dans index.html (title) et manifest.webmanifest
 const $ = s => document.querySelector(s), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -11,15 +12,15 @@ const sel = { m: garde.m === 'medley' || Verbes.parId[garde.m] ? garde.m : 'pres
 let ecran = 'menu', G = null, run = 0;
 
 $('#paysage').innerHTML = PAYSAGE; document.querySelectorAll('.fee').forEach(f => { f.innerHTML = FEE; });
-$('#nom').textContent = NOM;
+document.querySelectorAll('.logo').forEach(n => { n.textContent = NOM; });
 /* la barre du navigateur suit la couleur du ciel */
 new MutationObserver(() => { const c = ['#ffb7d0', '#b66fd6', '#33237f', '#140f45'][document.body.dataset.magie]; $('meta[name="theme-color"]').content = document.documentElement.style.backgroundColor = c; }).observe(document.body, { attributeFilter: ['data-magie'] });
 const magie = n => { document.body.dataset.magie = n; Magie.niveau = n; };
 function sol() {
-  const y = ecran === 'game' ? $('#card').getBoundingClientRect().top + 14 : ecran === 'menu' ? $('#beds').getBoundingClientRect().top + 24 : ecran === 'coll' ? $('#contenu').getBoundingClientRect().top + 60 : innerHeight;
+  const y = ecran === 'game' ? $('#card').getBoundingClientRect().top + 14 : ecran === 'menu' ? $('#beds').getBoundingClientRect().top + 24 : ecran === 'intro' ? $('.regles').getBoundingClientRect().top + 60 : ecran === 'coll' ? $('#contenu').getBoundingClientRect().top + 60 : innerHeight;
   document.documentElement.style.setProperty('--sol', Math.max(0, innerHeight - y) + 'px'); Magie.sol = Math.max(0, y);
 }
-function montre(id) { ecran = id; ['menu', 'game', 'end', 'coll'].forEach(s => { $('#' + s).hidden = s !== id; }); sol(); }
+function montre(id) { ecran = id; ['intro', 'menu', 'game', 'end', 'coll'].forEach(s => { $('#' + s).hidden = s !== id; }); sol(); }
 addEventListener('resize', () => { sol(); if (ecran === 'game') placeFee(); });
 $('#menu').addEventListener('scroll', sol, { passive: true });
 if (document.fonts) document.fonts.ready.then(sol);
@@ -39,40 +40,54 @@ function choix() {
   Store.set('cj.choix', sel);
   document.querySelectorAll('.t').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === sel.m));
   for (const k in OPT) $('#' + k).innerHTML = OPT[k].map((t, i) => `<button id="${k}${i}" data-i="${i}" aria-pressed="${sel[k] === i}">${t}</button>`).join('');
-  $('#start').textContent = 'Jouer : ' + (sel.m === 'medley' ? 'medley' : nomTemps(sel.m).toLowerCase());
   const p = Profils.courant(), r = p && Profils.record(p.id, sel.m, MIXTE, sel.du);
-  $('#note').textContent = (sel.m === 'medley' ? T.length + ' temps mélangés. ' : '') + (Profils.fleurie(sel.m) ? 'Ta fleur : ' + FLEURS[sel.m][0] + '. ' : 'Atteins 10 points pour faire fleurir ta graine. ') +
-    (r != null ? 'Ton record : ' + dit(sel.du, r) + '. ' : '') +
+  $('#note').textContent = (sel.m === 'medley' ? 'Medley, ' + T.length + ' temps mélangés. ' : nomTemps(sel.m) + '. ') + (Profils.fleurie(sel.m) ? 'Ta fleur : ' + FLEURS[sel.m][0] + '. ' : 'Atteins 10 points pour faire fleurir ta graine. ') +
     (Profils.fleurie(sel.m) && !Profils.etoiles(sel.m)[sel.du] ? 'Vise ' + (sel.du === 2 ? 20 : 10) + ' points pour une étoile.' : '');
+  records();
+}
+/* Les meilleurs joueurs de cet appareil pour le temps et la durée choisis */
+function records() {
+  const box = $('#recs'), l = Profils.classement(sel.m, MIXTE, sel.du).slice(0, 3), c = Profils.courant(); box.innerHTML = '<h2>Records</h2><p class="petit"></p>';
+  box.lastChild.textContent = nomTemps(sel.m) + ', ' + OPT.du[sel.du];
+  if (!l.length) { const v = document.createElement('p'); v.className = 'rien'; v.textContent = 'Personne n’a encore joué ici. Lance la première partie !'; box.append(v); return; }
+  const ol = document.createElement('ol');
+  l.forEach(([p, v], i) => { const li = document.createElement('li'), m = document.createElement('span'), n = document.createElement('span'), s = document.createElement('b'); m.textContent = '🥇🥈🥉'.match(/./gu)[i]; n.className = 'n'; n.textContent = p.name; s.textContent = dit(sel.du, v); if (c && c.id === p.id) li.className = 'moi'; li.append(m, Profils.avatar(p), n, s); ol.append(li); });
+  box.append(ol);
 }
 function menu() {
   run++; G = null; $('#count').hidden = true; magie(2);
-  const p = Profils.courant(), w = $('#who'), n = document.createElement('span'); n.className = 'n'; n.textContent = p ? p.name : 'Créer mon joueur';
-  w.textContent = ''; if (p) w.append(Profils.avatar(p)); w.append(n);
+  const p = Profils.courant(); if (!p) { montre('intro'); $('#intro').scrollTop = 0; return; }
+  const w = $('#who'), t = document.createElement('span'), e = document.createElement('small'), n = document.createElement('b');
+  e.textContent = Profils.repris() ? 'Profil repris de Calculs' : 'À toi de jouer'; n.textContent = p.name; t.append(e, n); w.textContent = ''; w.append(Profils.avatar(p), t);
+  $('#vColl').innerHTML = Collection.resume();
   lits(); choix(); $('#menu').scrollTop = 0; montre('menu');
-  $('#vColl').classList.toggle('neuf', !!p && Collection.pret());
+  $('#vColl').classList.toggle('neuf', Collection.pret());
+  miseAJour();
 }
 $('#beds').onclick = e => { const b = e.target.closest('.t'); if (!b) return; sel.m = b.dataset.m; choix(); S.touche(); const r = b.querySelector('svg').getBoundingClientRect(); Magie.eclat(r.left + r.width / 2, r.top + r.height / 2, 14, .6, cols()); };
 for (const k in OPT) $('#' + k).onclick = e => { const b = e.target.closest('button'); if (b) { sel[k] = +b.dataset.i; choix(); $('#' + k + sel[k]).focus({ preventScroll: true }); } };
 let son = Store.get('cj.son', true) !== false;
-const majSon = () => { Magie.muet = !son; $('#son').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/>${son ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`; $('#son').setAttribute('aria-pressed', son); };
+const majSon = () => { Magie.muet = !son; $('#son').textContent = son ? '🔊 Son activé' : '🔇 Son coupé'; $('#son').setAttribute('aria-checked', son); };
 $('#son').onclick = () => { son = !son; Store.set('cj.son', son); majSon(); S.partez(); }; majSon();
+$('#opt').onclick = () => $('#options').showModal(); $('#oFermer').onclick = () => $('#options').close();
 
 /* ---------- Joueurs ---------- */
-const dlg = $('#joueurs'); let avI = 0, puisJouer = false, sur = false;
-function ouvreJoueurs(neuf) {
-  const ps = Profils.tous(), c = Profils.courant(), form = neuf || !ps.length; sur = false;
+const dlg = $('#joueurs'); let avI = 0, puisJouer = false, sur = false, modif = null;   // modif : le profil en cours de modification
+function ouvreJoueurs(neuf, p0 = null) {
+  const ps = Profils.tous(), c = Profils.courant(), form = neuf || !ps.length; sur = false; modif = p0;
   $('#jListe').hidden = form; $('#jForm').hidden = !form;
   const l = $('#liste'); l.textContent = '';
-  ps.forEach(p => { const b = document.createElement('button'); b.setAttribute('aria-pressed', !!c && c.id === p.id); b.append(Profils.avatar(p), p.name); b.onclick = () => { Profils.choisir(p.id); dlg.close(); menu(); }; l.append(b); });
+  ps.forEach(p => { const b = document.createElement('button'); b.setAttribute('aria-pressed', !!c && c.id === p.id); b.append(Profils.avatar(p), p.name); b.onclick = () => { Profils.choisir(p.id); dlg.close(); menu(); };
+    const m = document.createElement('button'), d = document.createElement('div'); m.className = 'modif'; m.textContent = '✎'; m.setAttribute('aria-label', 'Modifier ' + p.name); m.onclick = () => ouvreJoueurs(true, p); d.append(b, m); l.append(d); });
   $('#effacer').hidden = !c; if (c) $('#effacer').textContent = 'Effacer les résultats de ' + c.name;
-  if (form) { avI = Math.floor(Math.random() * AVATARS.length); $('#pseudo').value = ''; $('#pErr').hidden = true; avatars(); }
+  if (form) { avI = p0 ? (p0.avatar && p0.avatar.kind === 'emoji' && AVATARS[p0.avatar.i] ? p0.avatar.i : -1) : Math.floor(Math.random() * AVATARS.length); $('#fTitre').textContent = p0 ? 'Modifier le profil' : 'Nouveau profil'; $('#pseudo').value = p0 ? p0.name : ''; $('#pErr').hidden = true; avatars(); }
   if (!dlg.open) dlg.showModal();
-  if (form) $('#avs').scrollTop = $('#avs').children[avI].offsetTop - $('#avs').offsetTop - 80;
+  if (form) $('#avs').scrollTop = $('#avs').children[Math.max(0, avI)].offsetTop - $('#avs').offsetTop - 80;
 }
 function avatars() { $('#avs').innerHTML = AVATARS.map(([e, b], i) => `<button type="button" data-i="${i}" aria-pressed="${i === avI}" aria-label="Avatar ${i + 1}"><span class="av" style="--bg:${b}">${e}</span></button>`).join(''); }
 $('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; avI = +b.dataset.i; $('#avs').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === avI)); };
-$('#who').onclick = () => { puisJouer = false; ouvreJoueurs(false); };
+$('#bienvenue').onclick = () => { puisJouer = false; ouvreJoueurs(true); };
+$('#who').onclick = $('#changer').onclick = () => { puisJouer = false; ouvreJoueurs(false); };
 $('#nouveau').onclick = () => ouvreJoueurs(true); $('#jFermer').onclick = () => dlg.close();
 $('#jAnnuler').onclick = () => Profils.tous().length ? ouvreJoueurs(false) : dlg.close();
 $('#effacer').onclick = () => {
@@ -81,7 +96,7 @@ $('#effacer').onclick = () => {
   Profils.effacer(); dlg.close(); menu();
 };
 $('#jForm').onsubmit = e => {
-  e.preventDefault(); const err = Profils.creer($('#pseudo').value, avI);
+  e.preventDefault(); const err = modif ? Profils.modifier(modif.id, $('#pseudo').value, avI) : Profils.creer($('#pseudo').value, avI);
   $('#pErr').hidden = !err; $('#pErr').textContent = err; if (err) { $('#pseudo').focus(); return; }
   dlg.close(); if (puisJouer) commence(); else menu();
 };
@@ -259,5 +274,28 @@ $('#regle').addEventListener('close', () => { if (ecran === 'game' && document.a
 /* ---------- Collection ---------- */
 function collection() { if (!Profils.courant()) { puisJouer = false; ouvreJoueurs(true); return; } run++; G = null; magie(2); Collection.affiche(Collection.pret() ? 'boutique' : null); montre('coll'); }
 $('#vColl').onclick = collection; $('#endColl').onclick = collection; $('#cRetour').onclick = menu;
+
+/* ---------- Mise à jour ----------
+   version.json donne le numéro de la version en ligne. S'il est plus grand que celui de cette page, le jeu se recharge
+   tout seul, jamais pendant une partie, une ouverture ou une fenêtre. Le numéro de la page est le « ?v= » de ses fichiers. */
+const VERSION = +(/[?&]v=(\d+)/.exec(moi) || [0, 0])[1], demandee = +new URLSearchParams(location.search).get('v') || 0;
+let nouvelle = 0; $('#version').textContent = VERSION ? 'Version ' + VERSION : '';
+async function verifie() {
+  if (!VERSION || location.protocol === 'file:') return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const v = +(await r.json()).v || 0; if (v > VERSION && v > demandee) { nouvelle = v; miseAJour(); }   // déjà demandée : ne pas recharger en boucle
+  } catch (e) {}
+}
+function miseAJour() {
+  const libre = () => ['intro', 'menu', 'coll'].includes(ecran) && !$('dialog[open]') && $('#ouvre').hidden;
+  if (!nouvelle || !libre() || !$('#maj').hidden) return;
+  $('#maj').hidden = false;
+  setTimeout(() => { if (libre()) location.replace(location.pathname + '?v=' + nouvelle); else $('#maj').hidden = true; }, 1200);
+}
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => miseAJour()));
+/* Au retour dans le jeu : une version ou un profil a pu arriver entre-temps */
+addEventListener('visibilitychange', () => { if (document.hidden) return; verifie(); if (['intro', 'menu'].includes(ecran) && !$('dialog[open]')) { const y = $('#menu').scrollTop; menu(); $('#menu').scrollTop = y; } });
+setTimeout(verifie, 300); setInterval(verifie, 5 * 60e3);
 menu();
 }

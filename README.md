@@ -25,3 +25,7 @@ Les profils sont lus et ajoutés dans `cae.profiles`, la clé de Calculs Arc-en-
 ## Changer le nom
 
 `NOM` dans `jeu.js`, `<title>` dans `index.html`, `name` et `short_name` dans `manifest.webmanifest`.
+
+## Mettre une nouvelle version en ligne
+
+Augmenter le même numéro dans `version.json` et dans tous les `?v=` de `index.html` (contrôlé par `tests/verbes.test.js`). Les joueurs qui ont déjà la page ouverte la reçoivent tout seuls, entre deux parties.
