@@ -11,7 +11,7 @@ Jeu de conjugaison pour téléphone et ordinateur, dans un jardin enchanté. On 
 | `verbes.js` | moteur de conjugaison, listes de verbes, débuts de phrase |
 | `decor.js` | dessins SVG : fleurs, fée, paysage |
 | `magie.js` | effets visuels et sons |
-| `cartes.js` | les 964 cartes et les 12 figurines (toute nouvelle carte s'ajoute à la fin) |
+| `cartes.js` | les 1200 cartes et les 12 figurines (toute nouvelle carte s'ajoute à la fin) |
 | `collection.js` | jetons, boutique, ouverture des sachets, carnet, vitrine |
 | `regles.js` | fiches de règles des 16 temps et tableaux de conjugaison |
 | `fins.js` | fins de phrase, deux par verbe |
