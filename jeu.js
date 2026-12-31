@@ -41,7 +41,7 @@ function choix() {
   for (const k in OPT) $('#' + k).innerHTML = OPT[k].map((t, i) => `<button id="${k}${i}" data-i="${i}" aria-pressed="${sel[k] === i}">${t}</button>`).join('');
   $('#start').textContent = 'Jouer : ' + (sel.m === 'medley' ? 'medley' : nomTemps(sel.m).toLowerCase());
   const p = Profils.courant(), r = p && Profils.record(p.id, sel.m, MIXTE, sel.du);
-  $('#note').textContent = (sel.m === 'medley' ? T.length + ' temps mélangés. ' : '') + (Profils.fleurie(sel.m) ? 'Ta fleur : ' + FLEURS[sel.m][0] + '. ' : 'Atteins 10 points pour découvrir ta fleur surprise. ') +
+  $('#note').textContent = (sel.m === 'medley' ? T.length + ' temps mélangés. ' : '') + (Profils.fleurie(sel.m) ? 'Ta fleur : ' + FLEURS[sel.m][0] + '. ' : 'Atteins 10 points pour faire fleurir ta graine. ') +
     (r != null ? 'Ton record : ' + dit(sel.du, r) + '. ' : '') +
     (Profils.fleurie(sel.m) && !Profils.etoiles(sel.m)[sel.du] ? 'Vise ' + (sel.du === 2 ? 20 : 10) + ' points pour une étoile.' : '');
 }
@@ -101,9 +101,9 @@ function placeFee(px, py) {   // px, py : point de l'écran que la baguette vise
   if (px != null) { const gauche = px < z.left + z.width / 2; x = px - z.left - (gauche ? w * 1.15 : w * -.15); y = py - z.top - w * .35; }
   fee.style.transform = `translate(${Math.max(0, Math.min(z.width - w, x))}px,${Math.max(-6, Math.min(z.height - w, y))}px)`;
 }
-const maFleur = () => G && G.eclose ? sel.m : cache(sel.m);   // la fleur à montrer : la vraie, ou la surprise
+const maFleur = () => G && G.eclose ? sel.m : cache(sel.m);   // la fleur à montrer : la vraie, ou la graine
 const cols = () => { const f = maFleur(); return f === 'medley' ? ARC.map(a => a[0]) : [FLEURS[f][3], FLEURS[f][4], '#ffffff']; };
-/* Dixième pétale d'une fleur jamais gagnée : la surprise laisse place à la vraie fleur */
+/* Dixième pétale d'une fleur jamais gagnée : le bouton s'ouvre sur la vraie fleur */
 function eclot() {
   G.eclose = true; $('#plant').innerHTML = plante(sel.m, sel.m); void $('#zone').offsetWidth; pousse(); S.palier();
   const [x, y] = centre($('#plant .coeur')); Magie.petales(x, y, 40, cols(), 1.3); Magie.eclat(x, y, 34, 1.3); Magie.anneau(x, y, '#fff6b8', 220);
@@ -112,6 +112,7 @@ function pousse() {
   const n = G.score && G.score % 10 === 0 ? 10 : G.score % 10, faites = Math.floor(G.score / 10) - (n === 10 ? 1 : 0);
   /* Dix points font la fleur entière : moins elle a de pétales, plus chacun met de points à grandir. */
   const ps = document.querySelectorAll('#plant .petal'); ps.forEach((p, i) => { p.style.transform = `scale(${Math.max(0, Math.min(1, ps.length * n / 10 - i))})`; });
+  const tige = $('#plant .pousse'); if (tige) tige.style.transform = `scale(${n / 10})`;
   $('#semis').innerHTML = Array.from({ length: Math.min(Math.max(0, faites), 6) }, (_, i) => `<g transform="translate(${[28, 272, 58, 242, 4, 296][i]} ${[150, 150, 186, 186, 190, 190][i]})"><path d="M0 0V60" stroke="#1f6a45" stroke-width="5"/><g transform="scale(.42)">${tete(maFleur())}</g></g>`).join('');
   $('#pts').textContent = G.score + (G.score > 1 ? ' points' : ' point');
   return n;
@@ -163,7 +164,8 @@ function valide() {
 }
 function juste(c) {
   G.score++; G.ok++; G.serie++; G.pollen += 1 + G.q.niveau;
-  const n = G.score % 10 || 10, ps = document.querySelectorAll('#plant .petal'), svg = ps[Math.ceil(ps.length * n / 10) - 1].parentNode, ctm = svg.getScreenCTM(), x = ctm.c * -34 + ctm.e, y = ctm.d * -34 + ctm.f;
+  const n = G.score % 10 || 10, ps = document.querySelectorAll('#plant .petal'), ctm = ps.length && ps[Math.ceil(ps.length * n / 10) - 1].parentNode.getScreenCTM();
+  const [x, y] = ctm ? [ctm.c * -34 + ctm.e, ctm.d * -34 + ctm.f] : centre($('#plant .coeur'));   // le pétale qui pousse, ou le haut de la pousse
   const [ax, ay] = centre($('#fee #etoile')), r = run;
   placeFee(x, y); fee.classList.remove('sort'); void fee.offsetWidth; fee.classList.add('sort');
   Magie.trait(ax, ay, x, y);
@@ -216,7 +218,7 @@ function fin() {
   $('#endFlower').innerHTML = fleur(f); $('#endTitle').textContent = gagnee ? 'Surprise ! C’est ' + FLEURS[f][0] + ' !' : (G.sec ? 'Temps écoulé, ' : 'En pleine fleur, ') + p.name + ' !';
   $('#endMode').textContent = nomTemps(sel.m) + ' · ' + OPT.du[d];
   $('#endBig').textContent = dit(d, v);
-  $('#endSub').textContent = G.ok + (G.ok > 1 ? ' bonnes réponses, ' : ' bonne réponse, ') + G.ko + (G.ko > 1 ? ' erreurs' : ' erreur') + (f === 'mystere' ? '. Il faut 10 points pour découvrir ta fleur.' : '');
+  $('#endSub').textContent = G.ok + (G.ok > 1 ? ' bonnes réponses, ' : ' bonne réponse, ') + G.ko + (G.ko > 1 ? ' erreurs' : ' erreur') + (f === 'mystere' ? '. Il faut 10 points pour faire fleurir ta graine.' : '');
   const b = $('#endBest'), s = document.createElement('span'); b.textContent = '';
   if (rec) { s.className = 'rec'; s.textContent = 'Nouveau record ! Avant : ' + dit(d, old); } else s.textContent = old == null ? 'Ton premier résultat ici' : 'Ton record : ' + dit(d, old);
   b.append(s);
