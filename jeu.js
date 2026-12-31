@@ -25,6 +25,7 @@ addEventListener('resize', () => { sol(); if (ecran === 'game') placeFee(); });
 $('#menu').addEventListener('scroll', sol, { passive: true });
 if (document.fonts) document.fonts.ready.then(sol);
 
+const FIN_PENDANT = true;   // true : la fin de la phrase est visible pendant l'exercice ; false : seulement à la solution
 const MIXTE = 3;   // les parties d'avant la fusion des niveaux portent n = 0, 1 ou 2
 /* ---------- Menu ---------- */
 const fmt = ms => { const s = ms / 1000, m = Math.floor(s / 60); return (m ? m + ' min ' : '') + (m ? Math.floor(s % 60) : s.toFixed(1).replace('.', ',')) + ' s'; };
@@ -209,7 +210,7 @@ function suivant() {
   }
   G.n++; G.txt = ''; G.corrige = false; G.depuis = performance.now();
   $('#lab').textContent = nomTemps(G.q.temps) + (G.q.tu ? ', avec « ' + G.q.tu + ' »' : '') + (G.defi ? ' · ' + G.n + ' sur ' + G.qs.length : '');
-  const b = document.createElement('b'); b.textContent = '[' + G.q.inf + ']'; $('#phrase').textContent = G.q.debut; $('#phrase').append(b, ' …');
+  const b = document.createElement('b'); b.textContent = '[' + G.q.inf + ']'; $('#phrase').textContent = G.q.debut; $('#phrase').append(b, FIN_PENDANT ? G.q.fin : ' …');
   $('#card').classList.remove('fixing'); ['#fix', '#why', '#aussi', '#gRegle'].forEach(s => { $(s).hidden = true; }); $('#ok').textContent = 'Valider'; ecrit();
   fee.classList.remove('triste');
 }
@@ -273,6 +274,7 @@ function faux(c, q, t) {
   const bonne = q.reponses.reduce((m, r) => commun(r, t) > commun(m, t) ? r : m); G.fautes.set(q.cle, [q, t, bonne]);
   const i = commun(bonne, t); let j = 0; while (j < bonne.length - i && j < t.length - i && bonne[bonne.length - 1 - j] === t[t.length - 1 - j]) j++;
   const f = $('#fix'), m = document.createElement('mark'); f.textContent = bonne.slice(0, i); m.textContent = bonne.slice(i, bonne.length - j); if (m.textContent) f.append(m); f.append(bonne.slice(bonne.length - j));
+  const mot = document.createElement('b'); mot.textContent = bonne; $('#phrase').textContent = q.debut; $('#phrase').append(mot, q.fin);
   $('#why').textContent = pourquoi(q, t, bonne); $('#aussi').textContent = 'Aussi juste : ' + q.reponses.filter(r => r !== bonne).join(', ');
   f.hidden = $('#why').hidden = $('#gRegle').hidden = false; $('#aussi').hidden = q.reponses.length < 2;
   c.classList.add('fixing'); c.classList.remove('shake', 'bien'); void c.offsetWidth; c.classList.add('shake'); $('#ok').textContent = 'Continuer';
@@ -300,7 +302,7 @@ function horloge(r) {
 }
 function aRevoir() {
   const ul = $('#rev'); ul.textContent = ''; $('#revBox').hidden = !G.fautes.size;
-  G.fautes.forEach(([q, t, a]) => { const li = document.createElement('li'), x = document.createElement('b'); x.textContent = a; li.append(q.debut, x, ' (tu as écrit «\u00a0' + t + '\u00a0»)'); ul.append(li); });
+  G.fautes.forEach(([q, t, a]) => { const li = document.createElement('li'), x = document.createElement('b'); x.textContent = a; li.append(q.debut, x, q.fin + ' (tu as écrit «\u00a0' + t + '\u00a0»)'); ul.append(li); });
 }
 /* Fin d'un défi. tard : le temps est écoulé */
 function finDefi(tard) {

@@ -30,6 +30,10 @@ for (let i = 0; i < 200; i++) { const m = E.melange(); assert(m[0] === 0 && [4, 
 assert(E.NIVEAUX.flat().every(v => E.V[v]) && Object.keys(E.V).every(v => E.NIVEAUX.flat().includes(v)));
 { const fs = require('fs'), d = __dirname + '/../', v = JSON.parse(fs.readFileSync(d + 'version.json')).v, n = [...fs.readFileSync(d + 'index.html', 'utf8').matchAll(/(?:src|href)="[a-z]+\.(?:js|css)(\?v=\d+)?"/g)].map(m => m[1]);
   assert(n.length > 5 && n.every(x => x === '?v=' + v), 'version.json et les ?v= de index.html diffèrent'); }
+{ const { F } = require('../fins.js');   // chaque verbe a deux fins, courtes, sans sujet du jeu ni mot qui s'accorde avec le sujet
+  assert.deepStrictEqual(Object.keys(F).sort(), Object.keys(E.V).sort());
+  for (const v in F) { assert(F[v].length === 2 && F[v][0] !== F[v][1], v); for (const f of F[v]) { assert(f.length <= 32, f); assert(!/(^| )(fées?|lutins?|licornes?|dragons?|lucioles?|papillons?|roses?|tulipes?|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|votre|leurs?)( |$)/.test(f), v + ' ' + f); } }
+  for (const t of E.TEMPS) for (let i = 0; i < 300; i++) { const q = E.question(t.id, i % 3); assert(/^ .+(\.|\u00a0!)$/.test(q.fin)); assert(!q.reponses.some(r => q.fin.split(/[ .,]/).includes(r)), q.debut + q.inf + q.fin); } }
 { const D = require('../defi.js'), vus = new Set();   // chaque défi a dix questions différentes, les mêmes à chaque appel
   for (let i = 0; i < 240; i++) { const d = new Date(2027, 0, 1 + i, 12), j = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), a = D.questions(j), t = D.type(j);
     vus.add(t.id); assert(a.length === 10 && new Set(a.map(q => q.cle)).size === 10, j + ' ' + t.id + ' ' + a.length); assert.deepStrictEqual(a, D.questions(j)); assert(t.txt(j)); }
