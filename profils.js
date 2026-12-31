@@ -59,9 +59,11 @@ const Profils = (() => {
   }
   /* Résultats : { pid, m (temps), n (niveau d'autrefois, 0 à 2 ; 3 depuis que les parties mélangent tout), d (durée), v (points ou ms), ok, ko, t } */
   let res = liste(Store.get('cj.res', []));
+  /* joueurs dont les scores en ligne sont à effacer (voir en-ligne.js) */
+  function aEffacer(pid) { Store.set('cj.efface', [...liste(Store.get('cj.efface', [])).filter(x => x[0] !== pid), [pid, Date.now()]]); }   // les résultats d'avant cette heure
   { // un joueur supprimé depuis Calculs ne laisse rien ici
     const p = Store.get('cae.profiles', null);
-    if (Array.isArray(p)) { const ids = new Set(p.map(q => q.id)), n = res.length; res = res.filter(r => ids.has(r.pid)); if (res.length !== n) Store.set('cj.res', res); }
+    if (Array.isArray(p)) { const ids = new Set(p.map(q => q.id)), n = res.length; res.forEach(r => { if (!ids.has(r.pid)) aEffacer(r.pid); }); res = res.filter(r => ids.has(r.pid)); if (res.length !== n) Store.set('cj.res', res); }
   }
   /* Collection : { pid: { g, r, m (jetons), sachets (offerts), jour, gemme (derniers jours servis), cartes: { no: { n (exemplaires en main), e (effet) } }, figs: { id: n } } } */
   let coll = Store.get('cj.coll', {}); if (!coll || typeof coll !== 'object' || Array.isArray(coll)) coll = {};
@@ -89,6 +91,7 @@ const Profils = (() => {
   /* Efface les résultats de ce jeu ; le profil aussi s'il n'a jamais servi dans Calculs. */
   const ailleurs = pid => liste(Store.get('cae.scores', [])).some(s => s.pid === pid) || pid in (Store.get('cae.coll', {}) || {});
   function effacer() {
+    aEffacer(id);
     res = res.filter(r => r.pid !== id); Store.set('cj.res', res); delete coll[id]; sauve();
     if (!ailleurs(id)) { memoire = tous().filter(p => p.id !== id); Store.set('cae.profiles', memoire); if (Store.get('cae.current', null) === id) Store.set('cae.current', memoire[0] ? memoire[0].id : null); choisir(memoire[0] ? memoire[0].id : null); }
   }
@@ -103,5 +106,9 @@ const Profils = (() => {
   const classement = (m, n, d) => tous().map(p => [p, record(p.id, m, n, d)]).filter(x => x[1] != null).sort((a, b) => d ? b[1] - a[1] : a[1] - b[1]);
   courant();
   const parties = () => courant() ? res.filter(r => r.pid === id) : [];
-  return { parties, tous, modifier, classement, repris: () => repris, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
+  /* Pour en-ligne.js. s : 1 envoyé, 2 refusé par le serveur, absent : à envoyer. D'un jour passé, seuls les records partent. */
+  const aEnvoyer = (n, minuit) => { const vus = new Set(); return res.filter(r => { if (r.n !== n || r.s) return false; if (r.t >= minuit) return true; const k = [r.pid, r.m, r.d].join(); if (vus.has(k) || r.v !== record(r.pid, r.m, n, r.d)) return false; vus.add(k); return true; }); };
+  const marque = (r, s) => { r.s = s; Store.set('cj.res', res); };
+  const locaux = n => res.filter(r => r.n === n);
+  return { aEnvoyer, marque, locaux, parties, tous, modifier, classement, repris: () => repris, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
 })();

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body data-magie="2">
 <div id="paysage"></div>
@@ -38,7 +38,7 @@
   <div class="joueur"><button id="who"></button><button class="pill" id="changer">Changer</button></div>
   <button class="maColl" id="vColl"></button>
   <button class="maColl" id="vDefi"></button>
-  <div class="titres"><p class="choix">Choisis un temps</p><button class="pill" id="vStats">📈 Progrès</button></div>
+  <div class="titres"><p class="choix">Choisis un temps</p><button class="pill" id="vRang">🏆 Scores</button><button class="pill" id="vStats">📈 Progrès</button></div>
   <div class="bed" id="beds"></div>
   <div class="bed" id="recs"></div>
   <div class="dock">
@@ -77,8 +77,11 @@
 <div id="ouvre" role="dialog" aria-modal="true" aria-label="Ouverture" hidden></div>
 <dialog id="defis" aria-labelledby="dTitre"><div class="tete"><h2 id="dTitre">Défi du jour</h2><button class="plain" id="dFermer">Fermer</button></div><div id="dCorps"></div></dialog>
 <dialog id="progres" aria-labelledby="pTitre"><div class="tete"><h2 id="pTitre"></h2><button class="plain" id="pFermer">Fermer</button></div><div id="pCorps"></div></dialog>
+<dialog id="classement" aria-labelledby="kTitre"><div class="tete"><h2 id="kTitre">Classement</h2><button class="plain" id="kFermer">Fermer</button></div><div id="kCorps" class="rangs"></div></dialog>
+<dialog id="famille" aria-labelledby="aTitre"><div class="tete"><h2 id="aTitre">Famille</h2><button class="plain" id="aFermer">Fermer</button></div><div id="aCorps" class="rangs"></div></dialog>
 <dialog id="options" aria-labelledby="oTitre"><h2 id="oTitre">Options</h2>
   <button class="ligne" id="son" role="switch" aria-checked="true"></button>
+  <h3>Tes données</h3><p class="petit">En ligne, tous les joueurs peuvent voir ton nom de joueur, ton avatar et tes résultats. Rien d’autre n’est envoyé, et ta photo reste sur ton appareil. Pour tout effacer : « Changer », puis « Effacer les résultats ».</p>
   <h3>Crédits</h3><p><b>Marckorel</b> : idée, conception et tests<br><b>Claude</b> (Anthropic) : développement</p><p class="petit" id="version"></p>
   <button class="plain" id="oFermer">Fermer</button></dialog>
 <div id="maj" role="status" hidden>✨ Nouvelle version, mise à jour…</div>
@@ -91,17 +94,18 @@
 <dialog id="fiche" aria-label="Détail"></dialog>
 
 <dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau profil</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
-<form id="jForm" hidden><h2 id="fTitre">Nouveau profil</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" placeholder="Ex. Léa ou Fée Turbo" autocomplete="off" spellcheck="false"><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">Enregistrer</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
+<form id="jForm" hidden><h2 id="fTitre">Nouveau profil</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" placeholder="Ex. Léa ou Fée Turbo" autocomplete="off" spellcheck="false"><p class="petit">Il sera visible par tous dans le classement : choisis un surnom, pas ton nom de famille.</p><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">Enregistrer</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
 <canvas id="magie" aria-hidden="true"></canvas>
-<script src="verbes.js?v=9"></script>
-<script src="decor.js?v=9"></script>
-<script src="magie.js?v=9"></script>
-<script src="cartes.js?v=9"></script>
-<script src="profils.js?v=9"></script>
-<script src="collection.js?v=9"></script>
-<script src="regles.js?v=9"></script>
-<script src="defi.js?v=9"></script>
-<script src="progres.js?v=9"></script>
-<script src="jeu.js?v=9"></script>
+<script src="verbes.js?v=10"></script>
+<script src="decor.js?v=10"></script>
+<script src="magie.js?v=10"></script>
+<script src="cartes.js?v=10"></script>
+<script src="profils.js?v=10"></script>
+<script src="collection.js?v=10"></script>
+<script src="regles.js?v=10"></script>
+<script src="defi.js?v=10"></script>
+<script src="progres.js?v=10"></script>
+<script src="en-ligne.js?v=10"></script>
+<script src="jeu.js?v=10"></script>
 </body>
 </html>

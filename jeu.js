@@ -45,14 +45,61 @@ function choix() {
     (Profils.fleurie(sel.m) && !Profils.etoiles(sel.m)[sel.du] ? 'Vise ' + (sel.du === 2 ? 20 : 10) + ' points pour une étoile.' : '');
   records();
 }
-/* Les meilleurs joueurs de cet appareil pour le temps et la durée choisis */
+/* ---------- Classement ---------- sorte : jour ou rec ; portee : fam ou tous */
+const rang = { sorte: 'jour', portee: 'fam', m: sel.m, d: sel.du };
+function rangs(ol, l, d, max) {
+  const c = Profils.courant(), cle = c && EnLigne.nomCle(c.name), i0 = l.findIndex(x => EnLigne.nomCle(x.name) === cle); let place = 0;
+  l.forEach((x, i) => {
+    if (!i || x.v !== l[i - 1].v) place = i + 1; if (i >= max && i !== i0) return;
+    const li = document.createElement('li'), m = document.createElement('span'), n = document.createElement('span'), s = document.createElement('b');
+    m.className = 'rg'; m.textContent = place < 4 ? ['🥇', '🥈', '🥉'][place - 1] : place; n.className = 'n'; n.textContent = x.name; s.textContent = d < 0 ? x.v + ' ✓' : dit(d, x.v); if (i === i0) li.className = 'moi';
+    li.append(m, Profils.avatar(x.p || { name: x.name, avatar: { kind: 'emoji', i: x.av } }), n, s); ol.append(li);
+  });
+}
+const etatLigne = () => EnLigne.etat() === 'ok' ? '' : EnLigne.etat() === 'coupe' ? ' · hors ligne' : ' · connexion…';
+const ou = f => f ? '👪 ' + f.nom : EnLigne.etat() === 'coupe' ? 'Sur cet appareil' : 'Tous les joueurs';
+const segm = (l, actif, nom, attr) => `<div class="seg clair" role="group" aria-label="${nom}">${l.map(([k, t]) => `<button data-${attr}="${k}" aria-pressed="${k === actif}">${t}</button>`).join('')}</div>`;
+/* Accueil : les trois premiers, de la famille s'il y en a une */
 function records() {
-  const box = $('#recs'), l = Profils.classement(sel.m, MIXTE, sel.du).slice(0, 3), c = Profils.courant(); box.innerHTML = '<h2>Records</h2><p class="petit"></p>';
-  box.lastChild.textContent = nomTemps(sel.m) + ', ' + OPT.du[sel.du];
-  if (!l.length) { const v = document.createElement('p'); v.className = 'rien'; v.textContent = 'Personne n’a encore joué ici. Lance la première partie !'; box.append(v); return; }
-  const ol = document.createElement('ol');
-  l.forEach(([p, v], i) => { const li = document.createElement('li'), m = document.createElement('span'), n = document.createElement('span'), s = document.createElement('b'); m.textContent = '🥇🥈🥉'.match(/./gu)[i]; n.className = 'n'; n.textContent = p.name; s.textContent = dit(sel.du, v); if (c && c.id === p.id) li.className = 'moi'; li.append(m, Profils.avatar(p), n, s); ol.append(li); });
-  box.append(ol);
+  const box = $('#recs'), f = EnLigne.famille(), jour = rang.sorte === 'jour', l = jour ? EnLigne.duJour(f) : EnLigne.records(sel.m, sel.du, f);
+  box.innerHTML = '<h2>Classement</h2>' + segm([['jour', '☀️ Aujourd’hui'], ['rec', '🏆 Records']], rang.sorte, 'Classement', 'sorte') + '<p class="petit"></p>';
+  box.lastChild.textContent = (jour ? 'Bonnes réponses du jour' : nomTemps(sel.m) + ', ' + OPT.du[sel.du]) + ' · ' + ou(f) + etatLigne();
+  if (l.length) { const ol = document.createElement('ol'); rangs(ol, l, jour ? -1 : sel.du, 3); box.append(ol); }
+  else { const v = document.createElement('p'); v.className = 'rien'; v.textContent = (f ? 'Personne de ta famille n’a encore joué ' : 'Personne n’a encore joué ') + (jour ? 'aujourd’hui.' : 'ici.') + ' Lance la première partie !'; box.append(v); }
+  const d = document.createElement('div'); d.className = 'duo'; d.innerHTML = '<button class="plain" data-va="tout">Tout voir</button><button class="plain" data-va="fam">👪 ' + (f ? 'Ma famille' : 'Famille') + '</button>'; box.append(d);
+}
+$('#recs').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sorte) { rang.sorte = b.dataset.sorte; records(); $('#recs [data-sorte="' + rang.sorte + '"]').focus({ preventScroll: true }); } else if (b.dataset.va === 'fam') ouvreFamille(); else { rang.m = sel.m; rang.d = sel.du; classement(); } };
+function classement() {
+  const box = $('#kCorps'), f = EnLigne.famille(), fam = f && rang.portee === 'fam' ? f : null, jour = rang.sorte === 'jour', l = jour ? EnLigne.duJour(fam) : EnLigne.records(rang.m, rang.d, fam);
+  box.innerHTML = segm([['jour', '☀️ Aujourd’hui'], ['rec', '🏆 Records']], rang.sorte, 'Classement', 'sorte') + (f ? segm([['fam', '👪 Ma famille'], ['tous', 'Tous']], rang.portee, 'Joueurs', 'portee') : '') +
+    (jour ? '' : `<select id="kTemps" aria-label="Temps">${T.map(t => t.id).concat('medley').map(m => `<option value="${m}"${m === rang.m ? ' selected' : ''}>${nomTemps(m)}</option>`).join('')}</select>` + segm(OPT.du.map((t, i) => [i, t]), rang.d, 'Durée', 'duree')) + '<p class="petit"></p><ol></ol>';
+  box.querySelector('.petit').textContent = (jour ? 'Les bonnes réponses depuis minuit, sauf celles des défis' : rang.d ? 'Le meilleur score de chacun' : 'Le meilleur temps de chacun') + ' · ' + ou(fam) + etatLigne();
+  if (l.length) rangs(box.querySelector('ol'), l, jour ? -1 : rang.d, 50); else { const v = document.createElement('p'); v.className = 'rien'; v.textContent = 'Personne pour l’instant. À toi de jouer !'; box.append(v); }
+  if (!$('#classement').open) { $('#classement').showModal(); EnLigne.lisFamilles(); }
+}
+$('#kCorps').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset, a = x.sorte ? 'sorte' : x.portee ? 'portee' : 'duree'; if (x.sorte) rang.sorte = x.sorte; else if (x.portee) rang.portee = x.portee; else rang.d = +x.duree; classement(); $(`#kCorps [data-${a}="${x[a]}"]`).focus({ preventScroll: true }); };
+$('#kCorps').onchange = e => { if (e.target.id === 'kTemps') { rang.m = e.target.value; classement(); $('#kTemps').focus({ preventScroll: true }); } };
+$('#vRang').onclick = () => { rang.m = sel.m; rang.d = sel.du; classement(); };
+$('#kFermer').onclick = () => $('#classement').close();
+/* Les familles se créent et se règlent dans Calculs ; ce jeu les reprend */
+function famille() {
+  const box = $('#aCorps'), f = EnLigne.famille(), e = EnLigne.etatFamilles(); box.textContent = '';
+  const dis = t => { const p = document.createElement('p'); p.textContent = t; box.append(p); };
+  if (f) {
+    const n = document.createElement('p'); n.className = 'dNom'; n.textContent = f.nom; box.append(n);
+    const ol = document.createElement('ul'), jour = new Map(EnLigne.duJour(f).map(x => [EnLigne.nomCle(x.name), x.v])); ol.className = 'gens';
+    f.gens.forEach(g => { const li = document.createElement('li'), s = document.createElement('span'), v = document.createElement('small'), k = jour.get(EnLigne.nomCle(g.name)); s.className = 'n'; s.textContent = g.name; v.textContent = k ? k + ' ✓ aujourd’hui' : ''; li.append(Profils.avatar({ name: g.name, avatar: { kind: 'emoji', i: g.av } }), s, v); ol.append(li); }); box.append(ol);
+    dis('C’est la même famille que dans Calculs Arc-en-ciel. Pour inviter quelqu’un, la régler ou la quitter, ouvre Calculs.');
+  } else if (e === 'ok') dis('Ta famille est la même que dans Calculs Arc-en-ciel. Ouvre Calculs avec ce joueur, touche « 👪 Famille » pour en créer une ou en rejoindre une, puis reviens ici : elle apparaîtra toute seule.');
+  else dis(e === 'coupe' ? 'Les familles ont besoin d’Internet : reviens quand tu es connecté.' : 'Chargement des familles…');
+  const a = document.createElement('a'); a.className = 'plain'; a.href = 'https://padsauce.github.io/calculs-arc-en-ciel/'; a.textContent = 'Ouvrir Calculs Arc-en-ciel'; box.append(a);
+}
+function ouvreFamille() { famille(); $('#famille').showModal(); EnLigne.lisFamilles(); }
+$('#aFermer').onclick = () => $('#famille').close();
+/* Des nouvelles du serveur : on redessine ce qui est à l'écran */
+function nouvelles() {
+  if ($('#classement').open) { if (document.activeElement.id !== 'kTemps') classement(); } else if ($('#famille').open) famille();
+  if (ecran === 'menu' && Profils.courant()) records();
 }
 function menu() {
   run++; G = null; $('#count').hidden = true; magie(2);
@@ -113,7 +160,7 @@ $('#jAnnuler').onclick = () => Profils.tous().length ? ouvreJoueurs(false) : dlg
 $('#effacer').onclick = () => {
   const c = Profils.courant();
   if (!sur) { sur = true; $('#effacer').textContent = 'Sûr ? Touche encore pour tout effacer' + (Profils.ailleurs(c.id) ? ' (le joueur reste dans Calculs)' : ', joueur compris'); return; }
-  Profils.effacer(); dlg.close(); menu();
+  Profils.effacer(); EnLigne.efface(); dlg.close(); menu();
 };
 $('#jForm').onsubmit = e => {
   e.preventDefault(); const err = modif ? Profils.modifier(modif.id, $('#pseudo').value, avI) : Profils.creer($('#pseudo').value, avI);
@@ -273,7 +320,7 @@ function fin() {
   const d = sel.du, v = G.sec ? G.score : Math.round(G.ms), p = Profils.courant(), old = Profils.record(p.id, sel.m, MIXTE, d), rec = old != null && Profils.mieux(d, v, old), r = run;
   const compte = () => Profils.etoiles(sel.m).filter(Boolean).length, avant = compte();
   const surprise = !Profils.fleurie(sel.m);
-  Profils.ajouter({ m: sel.m, n: MIXTE, d, v, ok: G.ok, ko: G.ko });
+  Profils.ajouter({ m: sel.m, n: MIXTE, d, v, ok: G.ok, ko: G.ko }); EnLigne.envoie();
   const f = maFleur(), gagnee = surprise && f !== 'mystere';
   $('#endFlower').innerHTML = fleur(f); $('#endTitle').textContent = gagnee ? 'Surprise ! C’est ' + FLEURS[f][0] + ' !' : (G.sec ? 'Temps écoulé, ' : 'En pleine fleur, ') + p.name + ' !';
   $('#endMode').textContent = nomTemps(sel.m) + ' · ' + OPT.du[d];
@@ -340,7 +387,7 @@ function miseAJour() {
 }
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => miseAJour()));
 /* Au retour dans le jeu : une version ou un profil a pu arriver entre-temps */
-addEventListener('visibilitychange', () => { if (document.hidden) return; verifie(); if (['intro', 'menu'].includes(ecran) && !$('dialog[open]')) { const y = $('#menu').scrollTop; menu(); $('#menu').scrollTop = y; } });
+addEventListener('visibilitychange', () => { if (document.hidden) return; verifie(); EnLigne.lisFamilles(); if (['intro', 'menu'].includes(ecran) && !$('dialog[open]')) { const y = $('#menu').scrollTop; menu(); $('#menu').scrollTop = y; } });
 setTimeout(verifie, 300); setInterval(verifie, 5 * 60e3);
-menu();
+menu(); EnLigne.demarre(nouvelles);
 }
