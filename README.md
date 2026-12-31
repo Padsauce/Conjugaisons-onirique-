@@ -14,6 +14,7 @@ Jeu de conjugaison pour téléphone et ordinateur, dans un jardin enchanté. On 
 | `cartes.js` | les 252 cartes et les 12 figurines (toute nouvelle carte s'ajoute à la fin) |
 | `collection.js` | jetons, boutique, ouverture des sachets, carnet, vitrine |
 | `regles.js` | fiches de règles des 16 temps et tableaux de conjugaison |
+| `en-ligne.js` | scores partagés (Firebase, projet conjugaison-fleurs) et familles de Calculs, en lecture seule |
 | `defi.js` | défi du jour : douze sortes, questions tirées avec la date |
 | `progres.js` | courbe et tableau des progrès |
 | `profils.js` | joueurs, résultats et collections enregistrés |
