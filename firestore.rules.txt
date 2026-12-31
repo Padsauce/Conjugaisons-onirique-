@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Un document « <uid>_<profil> » appartient à l'appareil (connexion anonyme) dont il porte l'identifiant.
+    function mine(id) { return request.auth != null && id.split('_')[0] == request.auth.uid; }
+    function goodName(n) { return n is string && n.size() > 0 && n.size() <= 16; }
+
+    // Scores : tout le monde lit ; chaque appareil ajoute et supprime seulement les siens.
+    // m : temps ; d : 0 = 10 points, 1 = 1 min, 2 = 2 min ; v : durée en ms (d = 0) ou points.
+    match /scores/{scoreId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'name', 'avatar', 'm', 'd', 'v', 'ok', 'ko', 'date'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 40
+        && goodName(request.resource.data.name)
+        && request.resource.data.avatar is int
+        && request.resource.data.m in ['pres', 'imp', 'ps', 'fut', 'pc', 'pqp', 'pa', 'fa', 'cpres', 'cpas', 'ipres', 'ipas', 'spres', 'spas', 'simp', 'spqp', 'medley']
+        && request.resource.data.d in [0, 1, 2]
+        && request.resource.data.v is int
+        && (request.resource.data.d == 0
+          ? request.resource.data.v >= 3000 && request.resource.data.v <= 86400000
+          : request.resource.data.v >= 0 && request.resource.data.v <= 200)
+        && request.resource.data.ok is int && request.resource.data.ok >= 0 && request.resource.data.ok <= 1000
+        && request.resource.data.ko is int && request.resource.data.ko >= 0 && request.resource.data.ko <= 1000
+        && request.resource.data.date == request.time;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // Fiche de chaque joueur (collection et étoiles), écrite seulement par son appareil.
+    match /players/{playerId} {
+      allow read: if true;
+      allow create, update: if mine(playerId)
+        && request.resource.data.keys().hasOnly(['name', 'avatar', 'cards', 'figs', 'stars', 'n', 'updated'])
+        && goodName(request.resource.data.name)
+        && request.resource.data.avatar is int && request.resource.data.n is int
+        && request.resource.data.cards is string && request.resource.data.cards.size() <= 1300
+        && request.resource.data.figs is string && request.resource.data.figs.size() <= 100
+        && request.resource.data.stars is string && request.resource.data.stars.size() <= 40;
+      allow delete: if mine(playerId);
+    }
+  }
+}

@@ -31,10 +31,26 @@ const Profils = (() => {
   let memoire = [];   // secours quand le navigateur refuse d'enregistrer
   const tous = () => { const p = liste(Store.get('cae.profiles', null)); return p.length ? p : memoire; };
   let id = Store.get('cj.current', null) || Store.get('cae.current', null);
-  const courant = () => tous().find(p => p.id === id) || null;
-  const choisir = x => { id = x; Store.set('cj.current', x); };
+  let repris = !Store.get('cj.current', null) && tous().length > 0;   // première visite avec des profils venus de Calculs
+  /* Le joueur choisi ici, sinon celui choisi dans Calculs, sinon le premier : un profil existant est toujours repris. */
+  function courant() {
+    const ps = tous(); let p = ps.find(q => q.id === id);
+    if (!p && ps.length) { const c = Store.get('cae.current', null); p = ps.find(q => q.id === c) || ps[0]; id = p.id; }
+    return p || null;
+  }
+  const choisir = x => { id = x; repris = false; Store.set('cj.current', x); };
+  const propre = nom => nom.trim().replace(/\s+/g, ' ').slice(0, 16);
+  /* Change le nom ou l'avatar ; i vaut -1 pour garder l'avatar (une photo de Calculs, par exemple). */
+  function modifier(pid, nom, i) {
+    nom = propre(nom); if (!nom) return 'Écris ton nom de joueur.';
+    const ps = tous(), p = ps.find(q => q.id === pid), cle = n => String(n).trim().toLowerCase(); if (!p) return 'Ce profil n’existe plus.';
+    if (ps.some(q => q.id !== pid && cle(q.name) === cle(nom))) return 'Il y a déjà un joueur « ' + nom + ' » sur cet appareil. Choisis un autre nom.';
+    if (cle(p.name) !== cle(nom)) p.nameCheck = true;   // Calculs vérifiera que ce nom est libre en ligne
+    p.name = nom; if (i >= 0) { p.avatar = { kind: 'emoji', i }; p.emote = i; p.public = false; }
+    memoire = ps; Store.set('cae.profiles', ps); return '';
+  }
   function creer(nom, i) {
-    nom = nom.trim().replace(/\s+/g, ' ').slice(0, 16);
+    nom = propre(nom);
     if (!nom) return 'Écris ton nom de joueur.';
     const avant = tous();   // relu juste avant d'écrire : l'autre jeu a pu ajouter un joueur
     if (avant.some(p => String(p.name).trim().toLowerCase() === nom.toLowerCase())) return 'Il y a déjà un joueur « ' + nom + ' » sur cet appareil. Choisis un autre nom.';
@@ -50,7 +66,7 @@ const Profils = (() => {
   /* Collection : { pid: { g, r, m (jetons), sachets (offerts), jour, gemme (derniers jours servis), cartes: { no: { n (exemplaires en main), e (effet) } }, figs: { id: n } } } */
   let coll = Store.get('cj.coll', {}); if (!coll || typeof coll !== 'object' || Array.isArray(coll)) coll = {};
   { const p = Store.get('cae.profiles', null); if (Array.isArray(p)) { const ids = new Set(p.map(q => q.id)); let n = 0; for (const k in coll) if (!ids.has(k)) { delete coll[k]; n++; } if (n) Store.set('cj.coll', coll); } }
-  const bourse = () => id && courant() ? coll[id] || (coll[id] = { g: 0, r: 0, m: 0, sachets: 1, jour: '', gemme: '', cartes: {}, figs: {} }) : null;
+  const bourse = () => courant() ? coll[id] || (coll[id] = { g: 0, r: 0, m: 0, sachets: 1, jour: '', gemme: '', cartes: {}, figs: {} }) : null;
   const sauve = () => Store.set('cj.coll', coll);
   const mieux = (d, a, b) => d ? a > b : a < b;
   const record = (pid, m, n, d) => res.reduce((b, r) => r.pid === pid && r.m === m && r.n === n && r.d === d && (b == null || mieux(d, r.v, b)) ? r.v : b, null);
@@ -83,5 +99,8 @@ const Profils = (() => {
     else s.textContent = String(p && p.name || '?').trim().charAt(0).toUpperCase();
     return s;
   }
-  return { tous, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
+  /* Classement de l'appareil pour un temps et une durée */
+  const classement = (m, n, d) => tous().map(p => [p, record(p.id, m, n, d)]).filter(x => x[1] != null).sort((a, b) => d ? b[1] - a[1] : a[1] - b[1]);
+  courant();
+  return { tous, modifier, classement, repris: () => repris, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
 })();

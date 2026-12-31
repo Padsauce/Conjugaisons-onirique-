@@ -181,5 +181,10 @@ function vitrine(c, w) {
   for (const f of FIGURINES) { const n = w.figs[f.id] || 0, b = el(n ? 'button' : 'div', 'fig' + (n ? '' : ' cache')); b.style.setProperty('--r', RARETES[f.r].c); b.innerHTML = f.svg; b.append(el('b', '', n ? f.nom : '?')); if (n > 1) b.append(el('span', 'fois', '×' + n)); if (n) b.onclick = () => ficheFig(f, n); g.append(b); }
   c.append(g);
 }
-return { gagne, affiche, pret, tirage };
+/* Le bouton de l'accueil : cartes trouvées et jetons */
+function resume() {
+  const w = Profils.bourse(); if (!w) return '';
+  return `<span class="mc"><b>Ma collection</b><small>${Object.keys(w.cartes).length} / ${CARTES.length} cartes</small></span><span class="mj">${[...'grm'].map(k => somme(k, w[k])).join('')}</span>`;
+}
+return { gagne, affiche, pret, tirage, resume };
 })();
