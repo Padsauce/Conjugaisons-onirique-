@@ -6,7 +6,7 @@ const FICHES = {
   pres: { quand: 'Ce qui se passe maintenant, ce qu’on fait d’habitude, ou ce qui est toujours vrai.', ex: 'Les abeilles **butinent** les fleurs.',
     form: 'Radical du verbe + terminaisons du présent. Au 3e groupe, le radical change souvent : il faut apprendre les verbes courants.',
     fins: [['Verbes en -er', 'e es e ons ez ent'], ['2e groupe (finir)', 'is is it issons issez issent'], ['3e groupe, souvent', 's s t ons ez ent']],
-    pieges: ['Pouvoir et vouloir prennent un « x » : je peux, tu veux.', 'Les verbes en « ‑dre » gardent leur « d » : il prend. Mais ceux en « ‑indre » et « ‑soudre » prennent un « t » : il peint, il résout.', '« ç » et « ge » devant « o » : nous lançons, nous mangeons.', 'Cueillir, ouvrir et offrir se terminent comme les verbes en -er : j’ouvre.'] },
+    pieges: ['Pouvoir et vouloir prennent un « x » : je peux, tu veux.', 'Les verbes en « ‑dre » gardent leur « d » : il prend. Mais ceux en « ‑indre » et « ‑soudre » prennent un « t » : il peint, il résout.', '« ç » et « ge » devant « o » : nous lançons, nous mangeons.', 'Cueillir, ouvrir, offrir et souffrir se terminent comme les verbes en -er : j’ouvre.'] },
   imp: { quand: 'Le décor du passé, une habitude ou une action qui durait.', ex: 'Autrefois, la licorne **dormait** sous le chêne.',
     form: 'Prends le verbe avec « nous » au présent, enlève « ‑ons », ajoute les terminaisons : nous finissons → je finissais.',
     fins: [['Tous les verbes', 'ais ais ait ions iez aient']],
@@ -21,7 +21,7 @@ const FICHES = {
     pieges: ['Radicaux à connaître : être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-, savoir → saur-, vouloir → voudr-.', 'Deux « r » : je pourrai, je verrai, je courrai, je mourrai, j’enverrai.', 'N’oublie pas le « e » qu’on n’entend pas : je jouerai, j’essuierai.'] },
   pc: { quand: 'Une action passée et terminée, à l’oral comme à l’écrit.', ex: 'Hier, les fées **sont parties** à minuit.',
     form: 'Avoir ou être au présent + participe passé.', aux: 'P',
-    pieges: ['La plupart des verbes prennent « avoir ». Aller, venir, revenir, arriver, partir, rester, tomber, naître, mourir et devenir prennent « être ».', 'Avec « être », le participe s’accorde avec le sujet : elle est venue, ils sont venus.', 'Avec « avoir », pas d’accord avec le sujet : elles ont chanté.'] },
+    pieges: ['La plupart des verbes prennent « avoir ». Aller, venir, arriver, partir, rester, tomber, naître, mourir, devenir et quelques autres prennent « être ».', 'Avec « être », le participe s’accorde avec le sujet : elle est venue, ils sont venus.', 'Avec « avoir », pas d’accord avec le sujet : elles ont chanté.'] },
   pqp: { quand: 'Une action finie avant une autre action du passé.', ex: 'Quand la pluie tomba, le lutin **avait arrosé** les roses.',
     form: 'Avoir ou être à l’imparfait + participe passé.', aux: 'I',
     pieges: ['L’auxiliaire est le même qu’au passé composé : j’avais fini, j’étais parti.', 'Avec « être », accorde le participe : elles étaient parties.'] },
@@ -40,7 +40,7 @@ const FICHES = {
     pieges: ['Après « si », on met le plus-que-parfait : « Si j’avais su, je serais venu. »', 'Avec « être », accorde le participe : elles seraient tombées.'] },
   ipres: { quand: 'Un ordre, un conseil ou une invitation.', ex: '**Arrose** les fleurs, petite fée !',
     form: 'Le plus souvent, le présent de l’indicatif sans le sujet. Trois personnes : tu, nous, vous.',
-    pieges: ['Pas de « s » avec « tu » pour les verbes en -er, ni pour aller, ouvrir, offrir et cueillir : chante, va, ouvre.', 'On remet un « s » devant « en » et « y » : manges-en, vas-y.', 'À apprendre : sois, soyons, soyez ; aie, ayons, ayez ; sache, sachons, sachez.'] },
+    pieges: ['Pas de « s » avec « tu » pour les verbes en -er, ni pour aller, ouvrir, offrir, souffrir, cueillir et leur famille : chante, va, ouvre.', 'On remet un « s » devant « en » et « y » : manges-en, vas-y.', 'À apprendre : sois, soyons, soyez ; aie, ayons, ayez ; sache, sachons, sachez.'] },
   ipas: { quand: 'Un ordre à finir avant un moment donné. Il est très rare.', ex: '**Ayez rangé** vos ailes avant midi !',
     form: 'Avoir ou être à l’impératif présent + participe passé.', aux: 'Y',
     pieges: ['« Aie » n’a pas de « s » : aie fini.', 'Avec « être », accorde le participe : soyez parties, mes amies.'] },
@@ -82,7 +82,7 @@ function tableau() {
 }
 function fiche() {
   const f = FICHES[temps], t = Verbes.parId[temps], tete3 = t.simple === 'Y' ? IMP : [0, 1, 2, 3, 4, 5];
-  $('#rFleur').innerHTML = fleur(temps); $('#rTitre').textContent = t.nom; $('#rMode').textContent = t.mode;
+  $('#rFleur').innerHTML = fleur(Profils.fleurie(temps) ? temps : 'mystere'); $('#rTitre').textContent = t.nom; $('#rMode').textContent = t.mode;
   let fins = '';
   if (f.fins) fins = '<h3>Les terminaisons</h3>' + f.fins.map(([q, l]) => `<div class="fins${/[^ ]{5}/.test(l) ? ' larges' : ''}"><b>${q}</b><div>${l.split(' ').map((x, i) => `<span><small>${PERS[tete3[i]].split(',')[0]}</small>-${x}</span>`).join('')}</div></div>`).join('');
   if (f.aux) fins = '<h3>Les auxiliaires</h3><div class="deux">' + ['avoir', 'être'].map(v => { const s = Verbes.simple(Verbes.V[v], f.aux); return `<div><b>${v}</b>${s.map((x, i) => `<span>${sujet(tete3[i], x, t)}${t.simple === 'Y' ? ' ' : ''}<mark>${x}</mark></span>`).join('')}</div>`; }).join('') + '</div>';

@@ -26,6 +26,8 @@ for (const t of E.TEMPS) {   // chaque temps a sa fiche ; un temps composé mont
   if (t.compose) assert.strictEqual(f.aux, t.simple, t.id);
   for (const [q, l] of f.fins || []) assert.strictEqual(l.split(' ').length, 6, t.id + q);
 }
+for (let i = 0; i < 200; i++) { const m = E.melange(); assert(m[0] === 0 && [4, 3, 3].every((k, n) => m.filter(x => x === n).length === k)); }
+assert(E.NIVEAUX.flat().every(v => E.V[v]) && Object.keys(E.V).every(v => E.NIVEAUX.flat().includes(v)));
 let L; try { L = require('french-verbs-lefff/dist/conjugations.json'); } catch (e) { console.log('Lefff absent : contrôle du dictionnaire sauté.'); }
 if (L) {
   let n = 0; const code = { P: 'P', I: 'I', F: 'F', C: 'C', U: 'S', S: 'J', T: 'T', Y: 'Y' };

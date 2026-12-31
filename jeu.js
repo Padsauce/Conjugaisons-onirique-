@@ -5,9 +5,9 @@ const NOM = 'Conjugaisons oniriques';   // nom provisoire : à changer ici, dans
 const $ = s => document.querySelector(s), pick = a => a[Math.floor(Math.random() * a.length)];
 const T = Verbes.TEMPS, S = Magie.sons;
 const nomTemps = id => id === 'medley' ? 'Medley' : Verbes.parId[id].mode + ', ' + Verbes.parId[id].nom.toLowerCase();
-const OPT = { lv: ['Faciles', 'Courants', 'Coriaces'], du: ['10 points', '1 min', '2 min'] }, SEC = [0, 60, 120];
+const OPT = { du: ['10 points', '1 min', '2 min'] }, SEC = [0, 60, 120];
 const garde = Store.get('cj.choix', {}) || {};
-const sel = { m: garde.m === 'medley' || Verbes.parId[garde.m] ? garde.m : 'pres', lv: [0, 1, 2].includes(garde.lv) ? garde.lv : 0, du: [0, 1, 2].includes(garde.du) ? garde.du : 0 };
+const sel = { m: garde.m === 'medley' || Verbes.parId[garde.m] ? garde.m : 'pres', du: [0, 1, 2].includes(garde.du) ? garde.du : 0 };
 let ecran = 'menu', G = null, run = 0;
 
 $('#paysage').innerHTML = PAYSAGE; document.querySelectorAll('.fee').forEach(f => { f.innerHTML = FEE; });
@@ -24,24 +24,26 @@ addEventListener('resize', () => { sol(); if (ecran === 'game') placeFee(); });
 $('#menu').addEventListener('scroll', sol, { passive: true });
 if (document.fonts) document.fonts.ready.then(sol);
 
+const MIXTE = 3;   // les parties d'avant la fusion des niveaux portent n = 0, 1 ou 2
 /* ---------- Menu ---------- */
 const fmt = ms => { const s = ms / 1000, m = Math.floor(s / 60); return (m ? m + ' min ' : '') + (m ? Math.floor(s % 60) : s.toFixed(1).replace('.', ',')) + ' s'; };
 const dit = (d, v) => d ? v + (v > 1 ? ' points' : ' point') : fmt(v);
 const etoiles = m => { const e = Profils.etoiles(m); return `<span class="et" role="img" aria-label="${e.filter(Boolean).length} étoile(s) sur 3">${e.map(o => `<i class="${o ? 'on' : ''}"></i>`).join('')}</span>`; };
+const cache = m => Profils.fleurie(m) ? m : 'mystere';
 function lits() {
-  const cell = t => `<button class="t" data-m="${t.id}" aria-pressed="${sel.m === t.id}">${fleur(t.id)}${t.nom}${etoiles(t.id)}</button>`;
+  const cell = t => `<button class="t" data-m="${t.id}" aria-pressed="${sel.m === t.id}">${fleur(cache(t.id))}${t.nom}${etoiles(t.id)}</button>`;
   const lit = m => `<div><h2>${m}</h2><div class="row">${T.filter(t => t.mode === m).map(cell).join('')}</div></div>`;
-  $('#beds').innerHTML = `<button class="t mix" data-m="medley" aria-pressed="${sel.m === 'medley'}">${fleur('medley')}Medley${etoiles('medley')}</button>` + lit('Indicatif') + `<div class="pair">${lit('Conditionnel')}${lit('Impératif')}</div>` + lit('Subjonctif');
+  $('#beds').innerHTML = `<button class="t mix" data-m="medley" aria-pressed="${sel.m === 'medley'}">${fleur(cache('medley'))}Medley${etoiles('medley')}</button>` + lit('Indicatif') + `<div class="pair">${lit('Conditionnel')}${lit('Impératif')}</div>` + lit('Subjonctif');
 }
 function choix() {
   Store.set('cj.choix', sel);
   document.querySelectorAll('.t').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === sel.m));
   for (const k in OPT) $('#' + k).innerHTML = OPT[k].map((t, i) => `<button id="${k}${i}" data-i="${i}" aria-pressed="${sel[k] === i}">${t}</button>`).join('');
   $('#start').textContent = 'Jouer : ' + (sel.m === 'medley' ? 'medley' : nomTemps(sel.m).toLowerCase());
-  const p = Profils.courant(), r = p && Profils.record(p.id, sel.m, sel.lv, sel.du);
-  const n = Verbes.MEDLEY[sel.lv].length;
-  $('#note').textContent = (sel.m === 'medley' ? n + ' temps mélangés. ' : 'Ta fleur : ' + FLEURS[sel.m][0] + '. ') +
-    (r != null ? 'Ton record : ' + dit(sel.du, r) + '.' : sel.du === 0 ? 'Atteins 10 points pour gagner une étoile.' : 'Pas encore de record.');
+  const p = Profils.courant(), r = p && Profils.record(p.id, sel.m, MIXTE, sel.du);
+  $('#note').textContent = (sel.m === 'medley' ? T.length + ' temps mélangés. ' : '') + (Profils.fleurie(sel.m) ? 'Ta fleur : ' + FLEURS[sel.m][0] + '. ' : 'Atteins 10 points pour découvrir ta fleur surprise. ') +
+    (r != null ? 'Ton record : ' + dit(sel.du, r) + '. ' : '') +
+    (Profils.fleurie(sel.m) && !Profils.etoiles(sel.m)[sel.du] ? 'Vise ' + (sel.du === 2 ? 20 : 10) + ' points pour une étoile.' : '');
 }
 function menu() {
   run++; G = null; $('#count').hidden = true; magie(2);
@@ -50,7 +52,7 @@ function menu() {
   lits(); choix(); $('#menu').scrollTop = 0; montre('menu');
   $('#vColl').classList.toggle('neuf', !!p && Collection.pret());
 }
-$('#beds').onclick = e => { const b = e.target.closest('.t'); if (!b) return; sel.m = b.dataset.m; choix(); S.touche(); const r = b.querySelector('svg').getBoundingClientRect(); Magie.eclat(r.left + r.width / 2, r.top + r.height / 2, 14, .6, sel.m === 'medley' ? ARC.map(a => a[0]) : [FLEURS[sel.m][3], '#ffe14d']); };
+$('#beds').onclick = e => { const b = e.target.closest('.t'); if (!b) return; sel.m = b.dataset.m; choix(); S.touche(); const r = b.querySelector('svg').getBoundingClientRect(); Magie.eclat(r.left + r.width / 2, r.top + r.height / 2, 14, .6, cols()); };
 for (const k in OPT) $('#' + k).onclick = e => { const b = e.target.closest('button'); if (b) { sel[k] = +b.dataset.i; choix(); $('#' + k + sel[k]).focus({ preventScroll: true }); } };
 let son = Store.get('cj.son', true) !== false;
 const majSon = () => { Magie.muet = !son; $('#son').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/>${son ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`; $('#son').setAttribute('aria-pressed', son); };
@@ -99,17 +101,24 @@ function placeFee(px, py) {   // px, py : point de l'écran que la baguette vise
   if (px != null) { const gauche = px < z.left + z.width / 2; x = px - z.left - (gauche ? w * 1.15 : w * -.15); y = py - z.top - w * .35; }
   fee.style.transform = `translate(${Math.max(0, Math.min(z.width - w, x))}px,${Math.max(-6, Math.min(z.height - w, y))}px)`;
 }
-const cols = () => sel.m === 'medley' ? ARC.map(a => a[0]) : [FLEURS[sel.m][3], FLEURS[sel.m][4], '#ffffff'];
+const maFleur = () => G && G.eclose ? sel.m : cache(sel.m);   // la fleur à montrer : la vraie, ou la surprise
+const cols = () => { const f = maFleur(); return f === 'medley' ? ARC.map(a => a[0]) : [FLEURS[f][3], FLEURS[f][4], '#ffffff']; };
+/* Dixième pétale d'une fleur jamais gagnée : la surprise laisse place à la vraie fleur */
+function eclot() {
+  G.eclose = true; $('#plant').innerHTML = plante(sel.m, sel.m); void $('#zone').offsetWidth; pousse(); S.palier();
+  const [x, y] = centre($('#plant .coeur')); Magie.petales(x, y, 40, cols(), 1.3); Magie.eclat(x, y, 34, 1.3); Magie.anneau(x, y, '#fff6b8', 220);
+}
 function pousse() {
   const n = G.score && G.score % 10 === 0 ? 10 : G.score % 10, faites = Math.floor(G.score / 10) - (n === 10 ? 1 : 0);
-  document.querySelectorAll('#plant .petal').forEach((p, i) => p.classList.toggle('on', i < n));
-  $('#semis').innerHTML = Array.from({ length: Math.min(Math.max(0, faites), 6) }, (_, i) => `<g transform="translate(${[28, 272, 58, 242, 4, 296][i]} ${[150, 150, 186, 186, 190, 190][i]})"><path d="M0 0V60" stroke="#1f6a45" stroke-width="5"/><g transform="scale(.42)">${tete(sel.m)}</g></g>`).join('');
+  /* Dix points font la fleur entière : moins elle a de pétales, plus chacun met de points à grandir. */
+  const ps = document.querySelectorAll('#plant .petal'); ps.forEach((p, i) => { p.style.transform = `scale(${Math.max(0, Math.min(1, ps.length * n / 10 - i))})`; });
+  $('#semis').innerHTML = Array.from({ length: Math.min(Math.max(0, faites), 6) }, (_, i) => `<g transform="translate(${[28, 272, 58, 242, 4, 296][i]} ${[150, 150, 186, 186, 190, 190][i]})"><path d="M0 0V60" stroke="#1f6a45" stroke-width="5"/><g transform="scale(.42)">${tete(maFleur())}</g></g>`).join('');
   $('#pts').textContent = G.score + (G.score > 1 ? ' points' : ' point');
   return n;
 }
 function suivant() {
   const i = G.revoir.findIndex(r => r.a <= G.n);
-  G.q = i >= 0 ? G.revoir.splice(i, 1)[0].q : Verbes.question(sel.m, sel.lv, G.vues);
+  G.q = i >= 0 ? G.revoir.splice(i, 1)[0].q : Verbes.question(sel.m, (G.sac.length ? G.sac : G.sac = Verbes.melange()).shift(), G.vues);
   G.vues.add(G.q.cle); if (G.vues.size > 40) G.vues.delete(G.vues.values().next().value);
   G.n++; G.txt = ''; G.corrige = false; G.depuis = performance.now();
   $('#lab').textContent = nomTemps(G.q.temps) + (G.q.tu ? ', avec « ' + G.q.tu + ' »' : '');
@@ -153,8 +162,8 @@ function valide() {
   if (q.reponses.includes(t)) juste(c); else faux(c, q, t);
 }
 function juste(c) {
-  G.score++; G.ok++; G.serie++;
-  const n = G.score % 10 || 10, svg = document.querySelectorAll('#plant .petal')[n - 1].parentNode, ctm = svg.getScreenCTM(), x = ctm.c * -34 + ctm.e, y = ctm.d * -34 + ctm.f;
+  G.score++; G.ok++; G.serie++; G.pollen += 1 + G.q.niveau;
+  const n = G.score % 10 || 10, ps = document.querySelectorAll('#plant .petal'), svg = ps[Math.ceil(ps.length * n / 10) - 1].parentNode, ctm = svg.getScreenCTM(), x = ctm.c * -34 + ctm.e, y = ctm.d * -34 + ctm.f;
   const [ax, ay] = centre($('#fee #etoile')), r = run;
   placeFee(x, y); fee.classList.remove('sort'); void fee.offsetWidth; fee.classList.add('sort');
   Magie.trait(ax, ay, x, y);
@@ -163,7 +172,8 @@ function juste(c) {
   const niv = G.serie >= 7 ? 3 : G.serie >= 4 ? 2 : G.serie >= 2 ? 1 : 0;
   if (niv > +document.body.dataset.magie) { magie(niv); S.palier(); if (niv > 1) Magie.papillons(innerWidth / 2, y + 40, niv * 3); }
   mot(G.serie >= 3 && G.serie % 3 === 0 ? G.serie + ' d’affilée !' : pick(['Bravo !', 'Ça pousse !', 'Superbe !', 'Éclatant !', 'Magique !', 'Féerique !', 'Abracadabra !', 'Enchanté !']));
-  if (!G.sec && G.score >= 10) { G.on = false; setTimeout(() => { if (r === run) fin(); }, 1300); return; }
+  const surprise = G.score === 10 && maFleur() === 'mystere'; if (surprise) setTimeout(() => { if (r === run && ecran === 'game') eclot(); }, 700);
+  if (!G.sec && G.score >= 10) { G.on = false; setTimeout(() => { if (r === run) fin(); }, surprise ? 2600 : 1300); return; }
   if (G.score % 10 === 0) { setTimeout(() => { if (r === run) { const [cx, cy] = centre($('#plant .coeur')); Magie.petales(cx, cy, 40, cols(), 1.2); Magie.papillons(cx, cy, 6); } }, 300); }
   suivant();
 }
@@ -182,8 +192,8 @@ function mot(t) { const w = $('#cheer'); w.textContent = t; w.classList.remove('
 function commence() {
   if (!Profils.courant()) { puisJouer = true; ouvreJoueurs(true); return; }
   puisJouer = false; const r = ++run;
-  G = { on: false, score: 0, ok: 0, ko: 0, serie: 0, n: 0, ms: 0, depuis: 0, sec: SEC[sel.du], revoir: [], fautes: new Map(), vues: new Set(), q: null, txt: '' };
-  $('#plant').innerHTML = plante(sel.m); magie(0); $('#lab').textContent = nomTemps(sel.m); $('#phrase').textContent = ''; $('#card').classList.remove('fixing', 'shake', 'bien');
+  G = { on: false, score: 0, ok: 0, ko: 0, serie: 0, n: 0, ms: 0, depuis: 0, sec: SEC[sel.du], sac: [], pollen: 0, revoir: [], fautes: new Map(), vues: new Set(), q: null, txt: '' };
+  $('#plant').innerHTML = plante(maFleur(), sel.m); magie(0); $('#lab').textContent = nomTemps(sel.m); $('#phrase').textContent = ''; $('#card').classList.remove('fixing', 'shake', 'bien');
   ['#fix', '#why', '#aussi', '#gRegle'].forEach(s => { $(s).hidden = true; }); ecrit(); $('#ok').textContent = 'Valider'; $('#clock').textContent = G.sec ? G.sec + ' s' : '0,0 s';
   montre('game'); pousse(); fee.classList.remove('triste', 'sort'); placeFee();
   if (document.activeElement) document.activeElement.blur();
@@ -198,22 +208,24 @@ function horloge(r) {
   setTimeout(() => horloge(r), 100);
 }
 function fin() {
-  const d = sel.du, v = G.sec ? G.score : Math.round(G.ms), p = Profils.courant(), old = Profils.record(p.id, sel.m, sel.lv, d), rec = old != null && Profils.mieux(d, v, old), r = run;
-  const avant = Profils.etoiles(sel.m)[sel.lv];
-  Profils.ajouter({ m: sel.m, n: sel.lv, d, v, ok: G.ok, ko: G.ko });
-  $('#endFlower').innerHTML = fleur(sel.m); $('#endTitle').textContent = (G.sec ? 'Temps écoulé, ' : 'En pleine fleur, ') + p.name + ' !';
-  $('#endMode').textContent = nomTemps(sel.m) + ' · Verbes ' + OPT.lv[sel.lv].toLowerCase() + ' · ' + OPT.du[d];
+  const d = sel.du, v = G.sec ? G.score : Math.round(G.ms), p = Profils.courant(), old = Profils.record(p.id, sel.m, MIXTE, d), rec = old != null && Profils.mieux(d, v, old), r = run;
+  const compte = () => Profils.etoiles(sel.m).filter(Boolean).length, avant = compte();
+  const surprise = !Profils.fleurie(sel.m);
+  Profils.ajouter({ m: sel.m, n: MIXTE, d, v, ok: G.ok, ko: G.ko });
+  const f = maFleur(), gagnee = surprise && f !== 'mystere';
+  $('#endFlower').innerHTML = fleur(f); $('#endTitle').textContent = gagnee ? 'Surprise ! C’est ' + FLEURS[f][0] + ' !' : (G.sec ? 'Temps écoulé, ' : 'En pleine fleur, ') + p.name + ' !';
+  $('#endMode').textContent = nomTemps(sel.m) + ' · ' + OPT.du[d];
   $('#endBig').textContent = dit(d, v);
-  $('#endSub').textContent = G.ok + (G.ok > 1 ? ' bonnes réponses, ' : ' bonne réponse, ') + G.ko + (G.ko > 1 ? ' erreurs' : ' erreur');
+  $('#endSub').textContent = G.ok + (G.ok > 1 ? ' bonnes réponses, ' : ' bonne réponse, ') + G.ko + (G.ko > 1 ? ' erreurs' : ' erreur') + (f === 'mystere' ? '. Il faut 10 points pour découvrir ta fleur.' : '');
   const b = $('#endBest'), s = document.createElement('span'); b.textContent = '';
-  if (rec) { s.className = 'rec'; s.textContent = 'Nouveau record ! Avant : ' + dit(d, old); } else s.textContent = old == null ? (d ? 'Ton premier résultat ici' : 'Une étoile de plus pour ce temps !') : 'Ton record : ' + dit(d, old);
+  if (rec) { s.className = 'rec'; s.textContent = 'Nouveau record ! Avant : ' + dit(d, old); } else s.textContent = old == null ? 'Ton premier résultat ici' : 'Ton record : ' + dit(d, old);
   b.append(s);
   const ul = $('#rev'); ul.textContent = ''; $('#revBox').hidden = !G.fautes.size;
   G.fautes.forEach(([q, t, a]) => { const li = document.createElement('li'), x = document.createElement('b'); x.textContent = a; li.append(q.debut, x, ' (tu as écrit «\u00a0' + t + '\u00a0»)'); ul.append(li); });
   /* Réussite de 0 à 1,2 par rapport à une frappe très rapide */
-  const base = [3.2, 3.8, 4.4][sel.lv] + (sel.m === 'medley' ? 1.5 : Verbes.parId[sel.m].compose ? 2.6 : 0);
+  const etoile = compte() > avant, base = 3.8 + (sel.m === 'medley' ? 1.5 : Verbes.parId[sel.m].compose ? 2.6 : 0);
   const perf = Math.min(1.2, G.sec ? v / (G.sec / base) : 10 * base * 1000 / Math.max(1, v));
-  Collection.gagne($('#gains'), { ok: G.ok, niveau: sel.lv, perf, record: rec, etoile: d === 0 && !avant });
+  Collection.gagne($('#gains'), { ok: G.ok, pollen: G.pollen, perf, record: rec, etoile });
   magie(G.ok || !G.sec ? 3 : 1); montre('end'); $('#end').scrollTop = 0; S.fete();
   const [x, y] = centre($('#endFlower')), n = rec || !G.ko ? 5 : 3;
   for (let i = 0; i < n; i++) setTimeout(() => { if (r !== run) return; Magie.petales(x, y, 34, cols(), 1.3); Magie.eclat(x + (i % 2 ? 90 : -90) * (i ? 1 : 0), y, 34, 1.3); Magie.anneau(x, y, '#fff6b8', 220); if (i % 2 === 0) Magie.papillons(x, y, 5); }, 250 + i * 520);

@@ -10,7 +10,8 @@ const FLEURS = {
   ipres: ['le myosotis', 5, 25, '#7cc4ff', '#4a9ce6', '#fff07a'], ipas: ['la violette', 5, 23, '#6a4bc9', '#4a2fa0', '#ffce3a'],
   spres: ['le gerbera', 15, 9, '#ff6b57', '#d8432f', '#6b1f2a'], spas: ['la nigelle', 9, 16, '#9db8ff', '#6f8fe8', '#2e6b4a'],
   simp: ['le dahlia', 14, 11, '#b32672', '#861552', '#f58ab8'], spqp: ['le zinnia', 12, 13, '#ff5fa2', '#d53a7f', '#ffd23f'],
-  medley: ['la fleur de tous les temps', 10, 14, '', '', '#fff3b0']
+  medley: ['la fleur de tous les temps', 10, 14, '', '', '#fff3b0'],
+  mystere: ['une fleur surprise', 10, 14, '#ddd2f7', '#b8a5e3', '#7d63bd']   // à la place d'une fleur jamais gagnée
 };
 const ARC = [['#ff6b8b', '#d9476a'], ['#ff9b54', '#e07a2e'], ['#ffd23f', '#e8ae18'], ['#a6e05a', '#7cbc34'], ['#4fd08c', '#2aa868'], ['#4fd3e6', '#28a9bf'], ['#5b9bff', '#3a74da'], ['#8f79ff', '#6a52dc'], ['#c873f0', '#a14ccb'], ['#ff8ad0', '#dc62ac']];
 const couleurs = (f, i) => f === 'medley' ? ARC[i % 10] : [FLEURS[f][3], FLEURS[f][4]];
@@ -18,15 +19,16 @@ function petale(f, i, n = FLEURS[f][1], w = FLEURS[f][2], cls = '') {
   const [c, s] = couleurs(f, i);
   return `<g transform="rotate(${360 / n * i})"><g class="${cls}"><path fill="${c}" d="M0 0C${-w} -14 ${-w * 1.1} -46 0 -48C${w * 1.1} -46 ${w} -14 0 0z"/><path fill="${s}" opacity=".7" d="M0 0C${w * .1} -18 ${w * .3} -40 0 -48C${w * 1.1} -46 ${w} -14 0 0z"/></g></g>`;
 }
-const coeur = f => `<circle r="12" fill="${FLEURS[f][5]}"/><circle cx="-3.5" cy="-3.5" r="4" fill="#fff" opacity=".35"/>`;
+const coeur = f => f === 'mystere' ? `<circle r="15" fill="${FLEURS[f][5]}"/><path d="M-5-4a5 5 0 1 1 7.500 4.300Q0 1.800 0 4.500" stroke="#fff" stroke-width="3.400" stroke-linecap="round" fill="none"/><circle cy="9.800" r="2.100" fill="#fff"/>`
+  : `<circle r="12" fill="${FLEURS[f][5]}"/><circle cx="-3.5" cy="-3.5" r="4" fill="#fff" opacity=".35"/>`;
 const tete = f => Array.from({ length: FLEURS[f][1] }, (_, i) => petale(f, i)).join('') + coeur(f);
-const fleur = f => `<svg viewBox="-50 -50 100 100" aria-hidden="true">${tete(f)}</svg>`;
-/* La plante de la partie : toujours dix pétales, un par point. */
-function plante(f) {
-  const w = Math.max(12, Math.min(17, FLEURS[f][1] * FLEURS[f][2] / 10));
+const fleur = f => `<svg${f === 'mystere' ? ' class="droite"' : ''} viewBox="-50 -50 100 100" aria-hidden="true">${tete(f)}</svg>`;
+/* La plante de la partie : autant de pétales que la vraie fleur `m` ; `f` donne les couleurs (celles de la surprise au besoin). */
+function plante(f, m) {
+  const [, n, w] = FLEURS[m];
   return `<g id="semis"></g><path d="M150 90C158 130 146 170 150 226" stroke="#1f6a45" stroke-width="9" fill="none"/><path d="M148 90C156 130 144 170 148 226" stroke="#5cc083" stroke-width="2.5" fill="none"/>
   <path fill="#2f8a58" d="M151 196c20-34 52-36 70-30c-10 26-40 40-70 30z"/><path fill="#1f6a45" d="M150 208c-20-34-52-36-70-30c10 26 40 40 70 30z"/>
-  <g transform="translate(150 84) scale(1.55)"><circle class="halo" r="56" fill="url(#gHalo)"/>${Array.from({ length: 10 }, (_, i) => petale(f, i, 10, w, 'petal')).join('')}<g class="coeur">${coeur(f)}</g></g>`;
+  <g transform="translate(150 84) scale(1.55)"><circle class="halo" r="56" fill="url(#gHalo)"/>${Array.from({ length: n }, (_, i) => petale(f, i, n, w, 'petal')).join('')}<g class="coeur">${coeur(f)}</g></g>`;
 }
 const FEE = `<svg viewBox="0 0 90 100" aria-hidden="true">
 <g class="aile g"><path d="M44 46C20 6-2 12 4 32c4 14 24 20 40 16z" fill="#d9f3ff" opacity=".9"/><path d="M44 50C22 52 8 64 16 76c8 8 24-6 28-22z" fill="#ffd9f1" opacity=".9"/><path d="M42 45C28 26 16 20 10 24" stroke="#fff" stroke-width="1.6" fill="none"/></g>
