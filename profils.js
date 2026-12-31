@@ -102,5 +102,6 @@ const Profils = (() => {
   /* Classement de l'appareil pour un temps et une durée */
   const classement = (m, n, d) => tous().map(p => [p, record(p.id, m, n, d)]).filter(x => x[1] != null).sort((a, b) => d ? b[1] - a[1] : a[1] - b[1]);
   courant();
-  return { tous, modifier, classement, repris: () => repris, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
+  const parties = () => courant() ? res.filter(r => r.pid === id) : [];
+  return { parties, tous, modifier, classement, repris: () => repris, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
 })();

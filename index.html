@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-magie="2">
 <div id="paysage"></div>
@@ -37,7 +37,8 @@
   <div class="affiche"><h1 class="logo"></h1><div class="fee"></div><button class="pill rond" id="opt" aria-label="Options et crédits"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
   <div class="joueur"><button id="who"></button><button class="pill" id="changer">Changer</button></div>
   <button class="maColl" id="vColl"></button>
-  <p class="choix">Choisis un temps</p>
+  <button class="maColl" id="vDefi"></button>
+  <div class="titres"><p class="choix">Choisis un temps</p><button class="pill" id="vStats">📈 Progrès</button></div>
   <div class="bed" id="beds"></div>
   <div class="bed" id="recs"></div>
   <div class="dock">
@@ -64,6 +65,7 @@
   <h1 id="endTitle"></h1>
   <div class="bed"><p id="endMode"></p><div class="big" id="endBig"></div><p id="endSub"></p><p id="endBest"></p><div class="gains" id="gains"></div></div>
   <button class="go" id="again">Rejouer</button><div class="duo"><button class="plain" id="back">Menu</button><button class="plain" id="endColl">Ma collection</button></div>
+  <button class="lien clair" id="rappel" hidden></button>
   <div class="bed" id="revBox" hidden><h2>À revoir</h2><ul class="rev" id="rev"></ul><button class="lien" id="eRegle">Voir la règle</button></div>
 </main>
 
@@ -73,6 +75,8 @@
   <div class="contenu" id="contenu" role="tabpanel"></div>
 </main>
 <div id="ouvre" role="dialog" aria-modal="true" aria-label="Ouverture" hidden></div>
+<dialog id="defis" aria-labelledby="dTitre"><div class="tete"><h2 id="dTitre">Défi du jour</h2><button class="plain" id="dFermer">Fermer</button></div><div id="dCorps"></div></dialog>
+<dialog id="progres" aria-labelledby="pTitre"><div class="tete"><h2 id="pTitre"></h2><button class="plain" id="pFermer">Fermer</button></div><div id="pCorps"></div></dialog>
 <dialog id="options" aria-labelledby="oTitre"><h2 id="oTitre">Options</h2>
   <button class="ligne" id="son" role="switch" aria-checked="true"></button>
   <h3>Crédits</h3><p><b>Marckorel</b> : idée, conception et tests<br><b>Claude</b> (Anthropic) : développement</p><p class="petit" id="version"></p>
@@ -89,13 +93,15 @@
 <dialog id="joueurs" aria-labelledby="jTitre"><div class="dlg" id="jListe"><h2 id="jTitre">Qui joue ?</h2><div class="liste" id="liste"></div><button class="go" id="nouveau">Nouveau profil</button><button class="plain" id="jFermer">Fermer</button><button class="effacer" id="effacer"></button></div>
 <form id="jForm" hidden><h2 id="fTitre">Nouveau profil</h2><label for="pseudo">Ton nom de joueur</label><input id="pseudo" maxlength="16" placeholder="Ex. Léa ou Fée Turbo" autocomplete="off" spellcheck="false"><p class="err" id="pErr" role="alert" hidden></p><label id="avLab">Ton avatar</label><div class="avs" id="avs" role="group" aria-labelledby="avLab"></div><div class="dlg"><button class="go" type="submit">Enregistrer</button><button class="plain" type="button" id="jAnnuler">Annuler</button></div></form></dialog>
 <canvas id="magie" aria-hidden="true"></canvas>
-<script src="verbes.js?v=6"></script>
-<script src="decor.js?v=6"></script>
-<script src="magie.js?v=6"></script>
-<script src="cartes.js?v=6"></script>
-<script src="profils.js?v=6"></script>
-<script src="collection.js?v=6"></script>
-<script src="regles.js?v=6"></script>
-<script src="jeu.js?v=6"></script>
+<script src="verbes.js?v=7"></script>
+<script src="decor.js?v=7"></script>
+<script src="magie.js?v=7"></script>
+<script src="cartes.js?v=7"></script>
+<script src="profils.js?v=7"></script>
+<script src="collection.js?v=7"></script>
+<script src="regles.js?v=7"></script>
+<script src="defi.js?v=7"></script>
+<script src="progres.js?v=7"></script>
+<script src="jeu.js?v=7"></script>
 </body>
 </html>

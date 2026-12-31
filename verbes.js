@@ -198,6 +198,13 @@ const MEDLEY = [
   TEMPS.map(t => t.id)
 ];
 
+/* Hasard : avec une graine, les tirages sont les mêmes partout (défi du jour) ; sans graine, ordinaires. */
+let alea = Math.random;
+function semer(n) {
+  if (n == null) { alea = Math.random; return; }
+  let a = n >>> 0; alea = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
 /* ---------- Débuts de phrase ---------- */
 const DEBUTS = {
   pres: ['En ce moment,', 'Chaque matin,', 'Aujourd’hui,', 'Au clair de lune,', 'Dans le jardin,'],
@@ -232,23 +239,28 @@ const SUJETS_DURS = [[], [], [['chacun', 2, 'm'], ['la reine des fleurs', 2, 'f'
 /* Les difficultés de dix questions : une facile pour commencer, puis 3 faciles, 3 courantes et 3 coriaces dans le désordre. */
 function melange() {
   const a = [0, 0, 0, 1, 1, 1, 2, 2, 2];
-  for (let i = a.length - 1; i; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
+  for (let i = a.length - 1; i; i--) { const k = Math.floor(alea() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
   return [0, ...a];
 }
-const pick = a => a[Math.floor(Math.random() * a.length)];
+const pick = a => a[Math.floor(alea() * a.length)];
 const voyelle = s => /^[aeiouyàâéèêëîïôûœ]/i.test(s);
 const PERSONNES = ['je', 'tu', 'il, elle', 'nous', 'vous', 'ils, elles'];
 
 /* Une question : { cle, temps, inf, niveau, debut, reponses, tu, p, compose } — tu : « tu », « nous » ou « vous » à l'impératif, sinon ''. */
 function question(tempsId, niveau, evite) {
-  const id = tempsId === 'medley' ? pick(MEDLEY[niveau]) : tempsId, t = parId[id];
+  const id = tempsId === 'medley' ? pick(MEDLEY[niveau]) : tempsId;
+  return tire(id, NIVEAUX[niveau], niveau, evite) || (evite ? question(tempsId, niveau, null) : null);
+}
+/* Une question à ce temps, avec un verbe de la liste ; null si rien ne convient. */
+function tire(id, verbes, niveau, evite) {
+  const t = parId[id];
   for (let essai = 0; essai < 60; essai++) {
-    const inf = pick(NIVEAUX[niveau]);
+    const inf = pick(verbes);
     let debut, p, genre, on = false, tu = '';
     if (t.simple === 'Y') { [debut, p, genre] = pick(IMPERATIF); tu = PERSONNES[p]; debut += ' '; }
     else {
-      p = Math.floor(Math.random() * 6);
-      let s = pick(niveau === 2 && SUJETS_DURS[p].length && Math.random() < .3 ? SUJETS_DURS[p] : SUJETS[p]);
+      p = Math.floor(alea() * 6);
+      let s = pick(niveau === 2 && SUJETS_DURS[p].length && alea() < .3 ? SUJETS_DURS[p] : SUJETS[p]);
       [debut, genre, on] = [pick(DEBUTS[id]), s[2], !!s[3]];
       const r = formes(inf, id, p, genre === 'm+' ? 'm' : genre, on);
       if (!r) continue;
@@ -262,8 +274,8 @@ function question(tempsId, niveau, evite) {
     if (genre && p === 4 && t.simple === 'Y' && t.compose && V[inf].aux === 'être') reponses.splice(0, reponses.length, reponses[0].replace(/s?$/, 's'));
     return { cle, temps: id, inf, niveau, debut, reponses, tu, p, compose: !!t.compose };
   }
-  return evite ? question(tempsId, niveau, null) : null;
+  return null;
 }
-return { TEMPS, parId, V, NIVEAUX, MEDLEY, simple, formes, melange, question };
+return { TEMPS, parId, V, NIVEAUX, MEDLEY, simple, formes, melange, question, tire, semer };
 })();
 if (typeof module !== 'undefined') module.exports = Verbes;

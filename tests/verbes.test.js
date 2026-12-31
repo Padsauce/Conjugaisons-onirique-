@@ -30,6 +30,10 @@ for (let i = 0; i < 200; i++) { const m = E.melange(); assert(m[0] === 0 && [4, 
 assert(E.NIVEAUX.flat().every(v => E.V[v]) && Object.keys(E.V).every(v => E.NIVEAUX.flat().includes(v)));
 { const fs = require('fs'), d = __dirname + '/../', v = JSON.parse(fs.readFileSync(d + 'version.json')).v, n = [...fs.readFileSync(d + 'index.html', 'utf8').matchAll(/(?:src|href)="[a-z]+\.(?:js|css)(\?v=\d+)?"/g)].map(m => m[1]);
   assert(n.length > 5 && n.every(x => x === '?v=' + v), 'version.json et les ?v= de index.html diffèrent'); }
+{ const D = require('../defi.js'), vus = new Set();   // chaque défi a dix questions différentes, les mêmes à chaque appel
+  for (let i = 0; i < 240; i++) { const d = new Date(2027, 0, 1 + i, 12), j = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), a = D.questions(j), t = D.type(j);
+    vus.add(t.id); assert(a.length === 10 && new Set(a.map(q => q.cle)).size === 10, j + ' ' + t.id + ' ' + a.length); assert.deepStrictEqual(a, D.questions(j)); assert(t.txt(j)); }
+  assert.strictEqual(vus.size, D.TYPES.length); assert.notStrictEqual(E.question('pres', 0).cle + E.question('pres', 0).cle + E.question('pres', 0).cle, E.question('pres', 0).cle + E.question('pres', 0).cle + E.question('pres', 0).cle); }
 let L; try { L = require('french-verbs-lefff/dist/conjugations.json'); } catch (e) { console.log('Lefff absent : contrôle du dictionnaire sauté.'); }
 if (L) {
   let n = 0; const code = { P: 'P', I: 'I', F: 'F', C: 'C', U: 'S', S: 'J', T: 'T', Y: 'Y' };
