@@ -168,9 +168,8 @@ function juste(c) {
   suivant();
 }
 function faux(c, q, t) {
-  const avant = G.score; G.score = Math.max(0, G.score - 1); G.ko++; G.serie = 0; G.corrige = true;
-  if (avant) { const p = document.querySelectorAll('#plant .petal')[(avant - 1) % 10].parentNode.getScreenCTM(); Magie.petales(p.c * -34 + p.e, p.d * -34 + p.f, 4, cols(), .3); }
-  pousse(); magie(Math.max(0, +document.body.dataset.magie - 1)); S.faux(); placeFee(); fee.classList.add('triste');
+  G.ko++; G.serie = 0; G.corrige = true;   // une erreur ne retire jamais de point
+  magie(Math.max(0, +document.body.dataset.magie - 1)); S.faux(); placeFee(); fee.classList.add('triste');
   G.revoir.push({ q, a: G.n + 3 });
   const bonne = q.reponses.reduce((m, r) => commun(r, t) > commun(m, t) ? r : m); G.fautes.set(q.cle, [q, t, bonne]);
   const i = commun(bonne, t); let j = 0; while (j < bonne.length - i && j < t.length - i && bonne[bonne.length - 1 - j] === t[t.length - 1 - j]) j++;

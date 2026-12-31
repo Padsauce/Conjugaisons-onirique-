@@ -3,7 +3,7 @@
 Jeu de conjugaison pour téléphone et ordinateur, dans un jardin enchanté. On lit un début de phrase et un verbe à l'infinitif entre crochets, on écrit la forme conjuguée en entier, puis on valide.
 
 - 16 temps (un temps = un mode = une fleur) et un medley.
-- 3 niveaux de verbes (faciles, courants, coriaces), 110 verbes ; 3 durées (10 points, 1 min, 2 min).
+- 3 niveaux de verbes (faciles, courants, coriaces), 110 verbes ; 3 durées (10 points, 1 min, 2 min). Une erreur ne retire pas de point.
 - Aucun outil à installer : ouvrir `index.html`.
 
 | Fichier | Rôle |
