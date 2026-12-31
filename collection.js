@@ -18,7 +18,7 @@ const somme = (k, n) => `<span class="somme">${jeton(k)}${n}</span>`;
 /* ---------- Gagner ---------- */
 function gagne(boite, o) {
   const w = Profils.bourse(); boite.textContent = ''; if (!w) return;
-  const g = { g: o.ok ? o.ok * (1 + o.niveau) + Math.round(o.perf * 8) : 0, r: (o.record ? 1 + (o.niveau > 1 ? 1 : 0) : 0) + (o.perf >= .8 ? 1 : 0) + (o.etoile ? 2 : 0), m: o.perf >= .8 ? 1 : 0 };
+  const g = { g: o.ok ? o.pollen + Math.round(o.perf * 8) : 0, r: (o.record ? 1 : 0) + (o.perf >= .8 ? 1 : 0) + (o.etoile ? 2 : 0), m: o.perf >= .8 ? 1 : 0 };
   const quoi = [];
   if (o.etoile) quoi.push('nouvelle étoile');
   if (o.ok && w.gemme !== jour()) { w.gemme = jour(); g.m++; quoi.push('première partie du jour'); }
@@ -31,17 +31,17 @@ function gagne(boite, o) {
 
 /* ---------- Boutique ---------- */
 const SACHETS = {
-  promo: { nom: 'Graines du jour', txt: '3 cartes. Un sachet offert chaque jour.', f: 'pres', c: ['#7fd6a0', '#4caf78'], tirage: [0, 1, 2] },
-  classic: { nom: 'Sachet de graines', txt: '5 cartes, dont au moins une peu commune.', f: 'imp', c: ['#ff9ec2', '#e8659a'], prix: { g: 60 }, tirage: [0, 0, 1, 3, 4] },
-  star: { nom: 'Sachet de lune', txt: '5 cartes, dont une épique ou légendaire garantie.', f: 'medley', c: ['#7a55d6', '#4e2f9e'], prix: { m: 3 }, tirage: [0, 1, 1, 2, 'EL'] },
-  box: { nom: 'Bouton magique', txt: 'Il s’ouvre sur une figurine pour ta vitrine.', f: 'spqp', c: ['#ffd95a', '#f0a500'], prix: { r: 6 } }
+  promo: { nom: 'Graines du jour', txt: '3 cartes. Un sachet offert chaque jour.', c: ['#7fd6a0', '#4caf78'], tirage: [0, 1, 2] },
+  classic: { nom: 'Sachet de graines', txt: '5 cartes, dont au moins une peu commune.', c: ['#ff9ec2', '#e8659a'], prix: { g: 60 }, tirage: [0, 0, 1, 3, 4] },
+  star: { nom: 'Sachet de lune', txt: '5 cartes, dont une épique ou légendaire garantie.', c: ['#7a55d6', '#4e2f9e'], prix: { m: 3 }, tirage: [0, 1, 1, 2, 'EL'] },
+  box: { nom: 'Bouton magique', txt: 'Il s’ouvre sur une figurine pour ta vitrine.', c: ['#ffd95a', '#f0a500'], prix: { r: 6 } }
 };
 const gratuit = (k, w) => k === 'promo' ? w.jour !== jour() : k === 'classic' && w.sachets > 0;
 const peut = (k, w) => gratuit(k, w) || !!SACHETS[k].prix && Object.entries(SACHETS[k].prix).every(([j, n]) => w[j] >= n);
 const pret = () => { const w = Profils.bourse(); return !!w && Object.keys(SACHETS).some(k => peut(k, w)); };
-const sachet = k => { const { f, c } = SACHETS[k]; return k === 'box'
+const sachet = k => { const { c } = SACHETS[k]; return k === 'box'
   ? `<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M50 84v44" stroke="#1f6a45" stroke-width="8"/><path d="M50 120c14-20 30-20 38-16c-6 14-22 22-38 16z" fill="#2f8a58"/><path d="M50 6C16 30 14 70 32 90h36c18-20 16-60-18-84z" fill="${c[1]}"/><path d="M50 6C30 34 30 70 42 92h16c12-22 12-58-8-86z" fill="${c[0]}"/><path d="M28 74q10 18 22 20q12-2 22-20q4 22-22 28q-26-6-22-28z" fill="#2f8a58"/><text x="50" y="66" text-anchor="middle" font-size="34" font-weight="800" fill="#7a4a00">?</text></svg>`
-  : `<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M8 14l6-6 7 6 7-6 7 6 7-6 8 6 8-6 7 6 7-6 7 6 7-6 6 6v104a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="${c[0]}"/><path d="M68 12l4-4 7 6 7-6 6 6v104a6 6 0 0 1-6 6H40C70 100 80 50 68 12z" fill="${c[1]}"/><path d="M8 24h84" stroke="#fffaf0" stroke-width="2.500" stroke-dasharray="5 4"/><circle cx="50" cy="70" r="33" fill="#fffaf0"/><g transform="translate(50 70) scale(.62)">${tete(f)}</g></svg>`; };
+  : `<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M8 14l6-6 7 6 7-6 7 6 7-6 8 6 8-6 7 6 7-6 7 6 7-6 6 6v104a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="${c[0]}"/><path d="M68 12l4-4 7 6 7-6 6 6v104a6 6 0 0 1-6 6H40C70 100 80 50 68 12z" fill="${c[1]}"/><path d="M8 24h84" stroke="#fffaf0" stroke-width="2.500" stroke-dasharray="5 4"/><circle cx="50" cy="70" r="33" fill="#fffaf0"/><g transform="translate(50 70) scale(.62)">${tete('mystere')}</g></svg>`; };
 const tire = (max, min = 0) => { let t = 0; for (let i = min; i <= max; i++) t += RARETES[i].w; let x = Math.random() * t; for (let i = min; i <= max; i++) if ((x -= RARETES[i].w) < 0) return i; return max; };
 function tirage(k) {
   const pris = new Set(), rs = SACHETS[k].tirage.map(m => m === 'EL' ? tire(4, 3) : tire(m));
@@ -97,7 +97,7 @@ function montrer(cs, neuves) {
   const p = el('p', '', 'Touche une carte pour la retourner');
   const boutons = cs.map((c, i) => {
     const b = el('button', 'dos'); b.style.animationDelay = i * .09 + 's'; b.setAttribute('aria-label', 'Carte cachée ' + (i + 1));
-    b.innerHTML = `<span class="dosf r${c.r}">${fleur('medley')}</span>`;
+    b.innerHTML = `<span class="dosf r${c.r}">${fleur('mystere')}</span>`;
     b.retourne = () => {
       if (b.vue) return; b.vue = true; b.classList.add('vue'); b.setAttribute('aria-label', c.nom + ', ' + RARETES[c.r].nom + (neuves[i] ? ', nouvelle' : ''));
       setTimeout(() => { b.textContent = ''; b.append(carte(c)); if (neuves[i]) b.append(el('span', 'nouv', 'Nouvelle')); feter(b, c.r); }, 170);
@@ -162,7 +162,7 @@ function boutique(c, w) {
     b.setAttribute('aria-label', s.nom + ' : ' + (gratuit(k, w) ? 'offert' : s.prix ? Object.entries(s.prix).map(([j, n]) => n + ' ' + JETONS[j][0]).join(', ') : 'revient demain'));
     b.disabled = !ok; b.onclick = () => achete(k); a.append(b); g.append(a);
   }
-  const aide = el('div', 'bed aide'); aide.innerHTML = '<h2>Gagner des jetons</h2>' + [['g', 'Le pollen vient à chaque partie. Les verbes coriaces en donnent trois fois plus.'], ['r', 'La rosée récompense une nouvelle étoile, un record battu ou un score exceptionnel.'], ['m', 'Une gemme de lune pour ta première partie du jour et pour chaque score exceptionnel.']].map(([k, t]) => `<p>${jeton(k)}<span>${t}</span></p>`).join('');
+  const aide = el('div', 'bed aide'); aide.innerHTML = '<h2>Gagner des jetons</h2>' + [['g', 'Le pollen vient à chaque partie. Les verbes difficiles en donnent trois fois plus.'], ['r', 'La rosée récompense une nouvelle étoile, un record battu ou un score exceptionnel.'], ['m', 'Une gemme de lune pour ta première partie du jour et pour chaque score exceptionnel.']].map(([k, t]) => `<p>${jeton(k)}<span>${t}</span></p>`).join('');
   c.append(g, aide);
 }
 function carnet(c, w) {

@@ -41,7 +41,7 @@ const Profils = (() => {
     const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: nom, avatar: { kind: 'emoji', i }, emote: i, public: false, nameCheck: true };
     memoire = [...avant, p]; Store.set('cae.profiles', memoire); choisir(p.id); return '';
   }
-  /* Résultats : { pid, m (temps), n (niveau), d (durée), v (points ou ms), ok, ko, t } */
+  /* Résultats : { pid, m (temps), n (niveau d'autrefois, 0 à 2 ; 3 depuis que les parties mélangent tout), d (durée), v (points ou ms), ok, ko, t } */
   let res = liste(Store.get('cj.res', []));
   { // un joueur supprimé depuis Calculs ne laisse rien ici
     const p = Store.get('cae.profiles', null);
@@ -62,7 +62,14 @@ const Profils = (() => {
     }
     Store.set('cj.res', res);
   }
-  const etoiles = m => [0, 1, 2].map(n => record(id, m, n, 0) != null);
+  /* Une étoile par durée : 10 points, 10 points en 1 min, 20 points en 2 min. Les étoiles gagnées autrefois par niveau de verbes sont gardées. */
+  function etoiles(m) {
+    const a = res.filter(r => r.pid === id && r.m === m), e = [a.some(r => r.d === 0), a.some(r => r.d === 1 && r.v >= 10), a.some(r => r.d === 2 && r.v >= 20)];
+    let plus = [0, 1, 2].filter(n => a.some(r => r.n === n && r.d === 0)).length - 1;
+    return e.map(o => o || plus-- > 0);
+  }
+  /* Une fleur est gagnée quand elle a eu ses dix pétales au moins une fois ; avant, elle reste une surprise. */
+  const fleurie = m => res.some(r => r.pid === id && r.m === m && (r.d === 0 || r.v >= 10));
   /* Efface les résultats de ce jeu ; le profil aussi s'il n'a jamais servi dans Calculs. */
   const ailleurs = pid => liste(Store.get('cae.scores', [])).some(s => s.pid === pid) || pid in (Store.get('cae.coll', {}) || {});
   function effacer() {
@@ -76,5 +83,5 @@ const Profils = (() => {
     else s.textContent = String(p && p.name || '?').trim().charAt(0).toUpperCase();
     return s;
   }
-  return { tous, courant, choisir, creer, record, ajouter, etoiles, effacer, ailleurs, avatar, mieux, bourse, sauve };
+  return { tous, courant, choisir, creer, record, ajouter, etoiles, fleurie, effacer, ailleurs, avatar, mieux, bourse, sauve };
 })();
