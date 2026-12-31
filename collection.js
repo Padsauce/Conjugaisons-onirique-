@@ -186,5 +186,5 @@ function resume() {
   const w = Profils.bourse(); if (!w) return '';
   return `<span class="mc"><b>Ma collection</b><small>${Object.keys(w.cartes).length} / ${CARTES.length} cartes</small></span><span class="mj">${[...'grm'].map(k => somme(k, w[k])).join('')}</span>`;
 }
-return { gagne, affiche, pret, tirage, resume };
+return { gagne, affiche, pret, tirage, resume, somme };
 })();
